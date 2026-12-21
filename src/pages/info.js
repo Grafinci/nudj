@@ -32,7 +32,7 @@ module.exports = function (ctx) {
   ${h.crumbs([[L("تواصل معنا", "Contact us")]])}
   <div class="page-head"><h1 class="large-title">${esc(T.contact.title)}</h1><p>${tpl(T.contact.sub)}</p></div>
   <div class="contact-grid">
-    ${[["phone", L("الهاتف", "Phone"), K.phone], ["chat", L("واتساب", "WhatsApp"), K.whatsapp], ["mail", L("البريد الإلكتروني", "Email"), K.email], ["clock", L("ساعات العمل", "Opening hours"), K.hours]].filter(x => U.filled(x[2])).map(x => `<div class="ccard">${icon(x[0])}<b>${x[1]}</b><span${x[0] === "clock" ? "" : ' dir="ltr"'}>${esc(x[2])}</span></div>`).join("")}
+    ${[["phone", L("الهاتف", "Phone"), K.phone], ["chat", L("واتساب", "WhatsApp"), K.whatsapp], ["mail", L("البريد الإلكتروني", "Email"), K.email], ["clock", L("ساعات العمل", "Opening hours"), K.hours], ["pin", L("العنوان", "Address"), [K.city, K.address].filter(U.filled).join(L("، ", ", "))]].filter(x => U.filled(x[2])).map(x => `<div class="ccard">${icon(x[0])}<b>${x[1]}</b><span${x[0] === "clock" || x[0] === "pin" ? "" : ' dir="ltr"'}>${esc(x[2])}</span></div>`).join("")}
   </div>
   ${U.socialRow("socials--lg")}
   <section class="section" aria-labelledby="cfH">

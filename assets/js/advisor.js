@@ -126,9 +126,9 @@ window.NUDJ_ADVISOR = (function () {
   function aboutCut(id) {
     const p = D.byId(id), a = D.animal(p.animal);
     const g = gramsFor(p);
-    return `<div class="adv-cut">${U.productImg(p, "adv-cut__img")}<div><span class="tag__code num">${p.code}</span><b>${esc(p.name)}</b><p>${esc(p.info)}</p>
+    return `<div class="adv-cut">${U.productImg(p, "adv-cut__img")}<div><span class="tag__code num">${p.code}</span><b><a href="${U.url.product(p.id)}">${esc(p.name)}</a></b><p>${esc(p.info)}</p>
       <dl><div><dt>${L("تنفع لـ", "Good for")}</dt><dd>${p.uses.map(u => D.USES[u].n).join(L("، ", ", "))}</dd></div><div><dt>${L("التقطيع", "Cutting")}</dt><dd>${p.preps.map(k => D.PREPS[k].n).join(L("، ", ", "))}</dd></div>
-      <div><dt>${L("الكمية", "Quantity")}</dt><dd>${g.g} ${G}${L(" للشخص", " per person")} (${g.use})</dd></div><div><dt>${L("السعر", "Price")}</dt><dd class="num">${U.money(p.price)} ${CUR}/${KG}</dd></div></dl>${U.spec(p.spec)}</div></div>
+      <div><dt>${L("الكمية", "Quantity")}</dt><dd>${g.g} ${G}${L(" للشخص", " per person")} (${g.use})</dd></div><div><dt>${L("السعر", "Price")}</dt><dd class="num">${U.money(p.price)} ${CUR}/${KG}</dd></div></dl>${U.spec(p.spec)}<a class="adv-cut__go" href="${U.url.product(p.id)}">${L("افتح صفحة القطعة", "Open its page")} ${icon("chevL", "", 2.2)}</a></div></div>
       <p>${L("وش تبغى نسوي بعدها؟", "What would you like to do next?")}</p>`;
   }
   function gramsFor(p) {
@@ -265,7 +265,7 @@ window.NUDJ_ADVISOR = (function () {
     butcher: { n: L("الجزار", "The Butcher"), r: L("يختار معك القطعة والكمية", "Picks the cut and quantity with you") },
     chef: { n: L("الشيف", "The Chef"), r: L("التقطيع والتتبيل والإضافات", "Cutting, marinade and extras") }
   };
-  const face = (p, talk) => (D.R || "") + "assets/img/site/" + p + (talk ? "-talk" : "") + ".webp";
+  const face = (p, talk) => U.site(p + (talk ? "-talk" : ""));
   const av = p => { p = p || "butcher"; return `<span class="bb__av av--${p}" data-who="${p}"><img src="${face(p)}" alt="" decoding="async"><img class="av-open" src="${face(p, 1)}" alt="" decoding="async"></span>`; };
   let speaker = "butcher";
   const bot = (html, cls, p) => `<div class="bb bb--bot bb--${p || speaker}${cls ? " " + cls : ""}">${av(p || speaker)}<div class="bb__text">${html}</div></div>`;

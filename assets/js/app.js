@@ -326,7 +326,7 @@
     if (p.sold === "piece") { S.cart.add(p.id, { qty: 1 }); bump(); toast(L("أُضيف ", "Added ") + p.name, { icon: "cart", action: { label: L("السلة", "Cart"), href: "cart.html" } }); return; }
     const body = document.createElement("div");
     body.innerHTML = `<div class="qs-head">${U.productImg(p, "qs-head__img")}<div class="qs-head__b"><span class="tag__code num">${p.code}</span><b>${U.esc(p.name)}</b><span>${U.priceTag(p)}</span></div></div>
-      ${U.buyForm(p)}<a class="qs-more" href="${U.url.product(p.id)}">${L("كل التفاصيل عن", "Full details:")} ${U.esc(p.name)} ${U.icon("chevL")}</a>`;
+      ${U.buyForm(p)}${document.body.dataset.product === p.id ? "" : `<a class="qs-more" href="${U.url.product(p.id)}">${L("كل التفاصيل عن", "Full details:")} ${U.esc(p.name)} ${U.icon("chevL")}</a>`}`;
     const sh = openSheet({ title: L("أضف للسلة", "Add to cart"), body, cls: "sheet--buy" });
     bindBuyForm($(".buy-form", body), { onAdded: () => sh.close(true) });
   });
@@ -476,7 +476,7 @@
       if (open) days.push({ d, i });
     }
     const state = { day: null, time: null };
-    daysEl.innerHTML = days.map((x, k) => `<button class="day" type="button" role="radio" aria-checked="${k === 0}" data-i="${k}"><small>${x.i === 0 ? L("اليوم", "Today") : x.i === 1 ? L("غداً", "Tomorrow") : dayFmt(x.d, { weekday: "long" })}</small><b>${x.d.getDate()}</b><small>${dayFmt(x.d, { month: "short" })}</small></button>`).join("");
+    daysEl.innerHTML = days.map((x, k) => `<button class="day" type="button" role="radio" aria-checked="${k === 0}" data-i="${k}"><small>${x.i === 0 ? L("اليوم", "Today") : x.i === 1 ? L("غداً", "Tomorrow") : dayFmt(x.d, { weekday: L("long", "short") })}</small><b>${x.d.getDate()}</b><small>${dayFmt(x.d, { month: "short" })}</small></button>`).join("");
     function paintTimes() {
       const x = days[state.dayIdx];
       timesEl.innerHTML = list.map((w, k) => {

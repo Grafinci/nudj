@@ -76,7 +76,7 @@ ${(m.ogImage || D.IMAGES["og-share"]) ? `<meta property="og:image" content="${C.
 <link rel="stylesheet" href="${R}assets/css/style.css?v=${V("assets/css/style.css")}">
 <style id="theme">:root{--accent:${esc(D.THEME.accent || "#A3282B")}}</style>
 ${m.preload ? `<link rel="preload" as="image" href="${m.preload}">` : ""}
-${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
+${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>`;
 
   const ticker = () => (T().ticker || []).length ? `<div class="util" role="note"><div class="util__track"><span>${T().ticker.map(t => `<i>${esc(tpl(t))}</i>`).join("")}</span></div></div>` : "";
@@ -255,7 +255,7 @@ module.exports = function (ctx) {
       const F = T.features, it = F.items || [], R = D.R;
       const media = [
         `<span class="feat__mark">${U.mark()}</span><span class="feat__bub"><i class="live"></i>${esc(F.bubble || "")}</span>`,
-        `<img class="feat__ch" src="${R}assets/img/site/butcher-pose.webp" alt="" decoding="async" loading="lazy"><img class="feat__ch" src="${R}assets/img/site/chef-pose.webp" alt="" decoding="async" loading="lazy">`,
+        `<img class="feat__ch" src="${U.site("butcher-pose")}" alt="" decoding="async" loading="lazy"><img class="feat__ch" src="${U.site("chef-pose")}" alt="" decoding="async" loading="lazy">`,
         `<img class="feat__herd" src="${R}assets/img/herd/lamb.png" alt="" decoding="async" loading="lazy"><span class="feat__pin" style="--x:30%;--y:38%">1</span><span class="feat__pin" style="--x:56%;--y:30%">2</span><span class="feat__pin" style="--x:72%;--y:52%">3</span>`,
         `<span class="feat__cuts">${["kabsa", "cubes", "slices", "steaks", "mince", "kebab"].filter(k => D.PREPS[k]).map((k, j) => `<i style="--j:${j}">${esc(D.PREPS[k].n)}</i>`).join("")}</span><span class="feat__free">${L("0 ر.س", "SAR 0")}</span>`
       ];
@@ -455,13 +455,14 @@ module.exports = function (ctx) {
   <ul class="serves">${p.sizes.map(s => `<li><b>${esc(s.l)}</b><span class="num">≈ ${s.kg} ${KG}</span><em>${L("كبسة لـ " + Math.floor(s.kg / 0.45) + " شخص تقريباً", "Kabsa for about " + Math.floor(s.kg / 0.45) + " people")}</em></li>`).join("")}</ul>
   <button type="button" class="btn btn--line btn--sm" data-advisor="carcass" data-sheet>${L("احسبها لي على عددنا", "Work it out for our group")} ${icon("chevL")}</button></div>` : "";
 
-    const where = p.zone && a && a.pins[p.zone] ? `<section class="section pd-where"><div class="sec-head"><h2>${L("مكانها في " + a.n, "Where it sits on the " + a.n.toLowerCase())}</h2><p>${D.ZONES[p.zone]}</p></div>
-      ${U.herdMap(a).replace(`data-pin="${p.id}"`, `data-pin="${p.id}" aria-current="true"`).replace('class="herd-map"', 'class="herd-map herd-map--focus"')}</section>` : p.sold === "carcass" && a ? `<section class="section pd-where"><div class="sec-head"><h2>${L("وش يجيك فيها", "What you get")}</h2><p>${p.parts ? p.parts.map(x => `${esc(x.l)}: ${esc(x.d)}`).join(" · ") : /half/.test(p.id) ? L("جنب كامل من الذبيحة، من الرقبة إلى الفخذ.", "One full side, from neck to leg.") : L("كل القطع اللي على الرسم.", "Every cut on the drawing.")}</p></div>
-      ${U.herdMap(a)}</section>` : "";
+    const where = p.zone && a && a.pins[p.zone] ? `<div class="pd-where"><h3>${L("مكانها في " + a.n, "Where it sits on the " + a.n.toLowerCase())}</h3><p class="muted">${D.ZONES[p.zone]}</p>
+      ${U.herdMap(a).replace(`data-pin="${p.id}"`, `data-pin="${p.id}" aria-current="true"`).replace('class="herd-map"', 'class="herd-map herd-map--focus"')}</div>` : p.sold === "carcass" && a ? `<div class="pd-where"><h3>${L("وش يجيك فيها", "What you get")}</h3><p class="muted">${p.parts ? p.parts.map(x => `${esc(x.l)}: ${esc(x.d)}`).join(" · ") : /half/.test(p.id) ? L("جنب كامل من الذبيحة، من الرقبة إلى الفخذ.", "One full side, from neck to leg.") : L("كل القطع اللي على الرسم.", "Every cut on the drawing.")}</p>
+      ${U.herdMap(a)}</div>` : "";
 
-    /* المعلومات أولاً: عن القطعة، درجاتها، وطريقة طبخها، وبعدها الكمية والتقطيع */
+    /* ترتيب العميل: الصورة ← الاسم ← السعر ← عن القطعة ومكانها ← الطبخ ← وبعدها الكمية والتقطيع، وزر السلة ثابت */
     const about = `<section class="pd-about"><h2>${L("عن ", "About ")}${esc(p.name)}</h2><p>${esc(p.info)}</p>
       ${p.spec ? `<div class="pd-info__spec">${U.spec(p.spec)}</div>` : ""}
+      ${where}
       ${(p.uses || []).some(u => D.USES[u].how) ? `<h3>${L("أنسب طبخة لها، والطريقة", "Best ways to cook it")}</h3>${p.uses.filter(u => D.USES[u].how).map(u => `<details class="how-to"><summary>${icon(D.USES[u].ic)}<span>${esc(D.USES[u].n)}</span>${icon("chevL", "", 2.2)}</summary><ol>${D.USES[u].how.map(s => `<li>${esc(s)}</li>`).join("")}</ol></details>`).join("")}` : ""}</section>`;
 
     return {
@@ -495,7 +496,6 @@ module.exports = function (ctx) {
       ${p.uses && !isExtra ? `<div class="use-tags">${p.uses.map(u => `<span>${icon(D.USES[u].ic)}${D.USES[u].n}</span>`).join("")}</div>` : ""}</div>
     ${p.spec ? `<div class="pd-info__spec">${U.spec(p.spec)}</div>` : ""}
   </section>` : ""}
-  ${where}
   ${pair.length ? `<section class="section"><div class="sec-head"><h2>${esc(T.pair)}</h2><p>${tpl(T.pairSub)}</p></div><div class="rail">${U.grid(pair)}</div></section>` : ""}
   <section class="section"><div class="sec-head"><h2>${isExtra ? L("عدّة ثانية", "More kit") : L("قطعيات " + a.n + " ثانية", "More " + a.n.toLowerCase() + " cuts")}</h2><a class="seeall" href="${isExtra ? "shop.html?a=extra" : a.k + ".html"}">${L("الكل", "All")} ${icon("chevL")}</a></div><div class="rail">${U.grid(related)}</div></section>
 </div>`
@@ -644,7 +644,7 @@ module.exports = function (ctx) {
   ${h.crumbs([[L("تواصل معنا", "Contact us")]])}
   <div class="page-head"><h1 class="large-title">${esc(T.contact.title)}</h1><p>${tpl(T.contact.sub)}</p></div>
   <div class="contact-grid">
-    ${[["phone", L("الهاتف", "Phone"), K.phone], ["chat", L("واتساب", "WhatsApp"), K.whatsapp], ["mail", L("البريد الإلكتروني", "Email"), K.email], ["clock", L("ساعات العمل", "Opening hours"), K.hours]].filter(x => U.filled(x[2])).map(x => `<div class="ccard">${icon(x[0])}<b>${x[1]}</b><span${x[0] === "clock" ? "" : ' dir="ltr"'}>${esc(x[2])}</span></div>`).join("")}
+    ${[["phone", L("الهاتف", "Phone"), K.phone], ["chat", L("واتساب", "WhatsApp"), K.whatsapp], ["mail", L("البريد الإلكتروني", "Email"), K.email], ["clock", L("ساعات العمل", "Opening hours"), K.hours], ["pin", L("العنوان", "Address"), [K.city, K.address].filter(U.filled).join(L("، ", ", "))]].filter(x => U.filled(x[2])).map(x => `<div class="ccard">${icon(x[0])}<b>${x[1]}</b><span${x[0] === "clock" || x[0] === "pin" ? "" : ' dir="ltr"'}>${esc(x[2])}</span></div>`).join("")}
   </div>
   ${U.socialRow("socials--lg")}
   <section class="section" aria-labelledby="cfH">

@@ -118,6 +118,8 @@
     o = o || {};
     return `<div class="ph${cls ? " " + cls : ""}">${src ? `<img src="${esc(src)}" alt="${esc(alt || "")}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : ""}</div>`;
   }
+  /* صور الجزار والشيف: من لوحة التحكم ← الصور، وإلا الملف الأصلي */
+  const site = k => esc(D.IMAGES[k] || (D.R || "") + "assets/img/site/" + k + ".webp");
   const slot = (key, cls, alt, o) => img(D.IMAGES[key] || "", alt, cls, o);
   const productImg = (p, cls, o) => img(p.img || "", p.name, cls, o);
   const herdArt = (k, cls) => { const a = D.animal(k); return `<img class="herd-art${cls ? " " + cls : ""}" src="${esc((a && a.art) || R + "assets/img/herd/" + k + ".png")}" alt="" loading="lazy" decoding="async">`; };
@@ -146,7 +148,7 @@
     <div class="tag__meta"><span class="tag__code num">${p.code}</span><span>${a ? a.n : L("إضافات", "Extras")}${p.bone ? L(" · بالعظم", " · bone-in") : ""}</span></div>
     <h3 class="tag__name"><a href="${href}">${esc(p.name)}</a></h3>
     <p class="tag__short">${esc(p.short || "")}</p>
-    <div class="tag__foot">${priceTag(p)}<button class="tag__add" type="button" data-quick="${p.id}"${out ? " disabled" : ""} aria-label="${out ? L("نفدت كمية " + esc(p.name), esc(p.name) + " is sold out") : L("أضف " + esc(p.name) + " للسلة", "Add " + esc(p.name) + " to cart")}">${icon("plus", "", 2.4)}</button></div>
+    <div class="tag__foot">${priceTag(p)}${p.sold !== "piece" ? `<a class="tag__add" href="${href}" aria-label="${L("تفاصيل " + esc(p.name), esc(p.name) + " details")}">${icon("chevL", "", 2.4)}</a>` : `<button class="tag__add" type="button" data-quick="${p.id}"${out ? " disabled" : ""} aria-label="${out ? L("نفدت كمية " + esc(p.name), esc(p.name) + " is sold out") : L("أضف " + esc(p.name) + " للسلة", "Add " + esc(p.name) + " to cart")}">${icon("plus", "", 2.4)}</button>`}</div>
   </div>
 </article>`;
   }
@@ -212,7 +214,7 @@
   function saveNote(lines, o) {
     const v = savings(lines); if (!v) return "";
     o = o || {};
-    return `<div class="rc__save${o.cls ? " " + o.cls : ""}"><span class="rc__save-av"><img src="${R}assets/img/site/butcher.webp" alt=""><img src="${R}assets/img/site/chef.webp" alt=""></span><span><b>${L("بمساعدة الجزار والشيف وفّرت", "With the butcher & chef you saved")} <em class="num">${money(v.save)} ${C.currency}</em></b><small>${L("لو اشتريت نفس الكمية من السوق: ", "Same order at market prices: ")}<s class="num">${money(v.market)} ${C.currency}</s>${L(" · سعر مرجعي تقريبي", " · approximate reference")}</small></span></div>`;
+    return `<div class="rc__save${o.cls ? " " + o.cls : ""}"><span class="rc__save-av"><img src="${site("butcher")}" alt=""><img src="${site("chef")}" alt=""></span><span><b>${L("بمساعدة الجزار والشيف وفّرت", "With the butcher & chef you saved")} <em class="num">${money(v.save)} ${C.currency}</em></b><small>${L("لو اشتريت نفس الكمية من السوق: ", "Same order at market prices: ")}<s class="num">${money(v.market)} ${C.currency}</s>${L(" · سعر مرجعي تقريبي", " · approximate reference")}</small></span></div>`;
   }
   function receipt(o) {
     o = o || {};
@@ -375,7 +377,7 @@
   const payments = () => (C.payments || []).filter(p => p.on !== false);
 
   root.NUDJ_UI = {
-    L, EN, R, altName, esc, money, money2, cur, kgTxt, icon, logo, brand, mark, url, img, slot, productImg, herdArt, sizeOf, perTxt, priceTag, animalName,
+    L, EN, R, site, altName, esc, money, money2, cur, kgTxt, icon, logo, brand, mark, url, img, slot, productImg, herdArt, sizeOf, perTxt, priceTag, animalName,
     savings, saveNote, tagCard, grid, productRow, spec, herdCard, herdMap, barcode, receipt, lineForReceipt, optsText, chips, buyForm, scale,
     empty, cell, group, fmtDate, fmtTime, kicker, tpl, h, payLogos, payments, filled, giftLine, socials, socialRow
   };

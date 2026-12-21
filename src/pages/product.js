@@ -28,13 +28,14 @@ module.exports = function (ctx) {
   <ul class="serves">${p.sizes.map(s => `<li><b>${esc(s.l)}</b><span class="num">≈ ${s.kg} ${KG}</span><em>${L("كبسة لـ " + Math.floor(s.kg / 0.45) + " شخص تقريباً", "Kabsa for about " + Math.floor(s.kg / 0.45) + " people")}</em></li>`).join("")}</ul>
   <button type="button" class="btn btn--line btn--sm" data-advisor="carcass" data-sheet>${L("احسبها لي على عددنا", "Work it out for our group")} ${icon("chevL")}</button></div>` : "";
 
-    const where = p.zone && a && a.pins[p.zone] ? `<section class="section pd-where"><div class="sec-head"><h2>${L("مكانها في " + a.n, "Where it sits on the " + a.n.toLowerCase())}</h2><p>${D.ZONES[p.zone]}</p></div>
-      ${U.herdMap(a).replace(`data-pin="${p.id}"`, `data-pin="${p.id}" aria-current="true"`).replace('class="herd-map"', 'class="herd-map herd-map--focus"')}</section>` : p.sold === "carcass" && a ? `<section class="section pd-where"><div class="sec-head"><h2>${L("وش يجيك فيها", "What you get")}</h2><p>${p.parts ? p.parts.map(x => `${esc(x.l)}: ${esc(x.d)}`).join(" · ") : /half/.test(p.id) ? L("جنب كامل من الذبيحة، من الرقبة إلى الفخذ.", "One full side, from neck to leg.") : L("كل القطع اللي على الرسم.", "Every cut on the drawing.")}</p></div>
-      ${U.herdMap(a)}</section>` : "";
+    const where = p.zone && a && a.pins[p.zone] ? `<div class="pd-where"><h3>${L("مكانها في " + a.n, "Where it sits on the " + a.n.toLowerCase())}</h3><p class="muted">${D.ZONES[p.zone]}</p>
+      ${U.herdMap(a).replace(`data-pin="${p.id}"`, `data-pin="${p.id}" aria-current="true"`).replace('class="herd-map"', 'class="herd-map herd-map--focus"')}</div>` : p.sold === "carcass" && a ? `<div class="pd-where"><h3>${L("وش يجيك فيها", "What you get")}</h3><p class="muted">${p.parts ? p.parts.map(x => `${esc(x.l)}: ${esc(x.d)}`).join(" · ") : /half/.test(p.id) ? L("جنب كامل من الذبيحة، من الرقبة إلى الفخذ.", "One full side, from neck to leg.") : L("كل القطع اللي على الرسم.", "Every cut on the drawing.")}</p>
+      ${U.herdMap(a)}</div>` : "";
 
-    /* المعلومات أولاً: عن القطعة، درجاتها، وطريقة طبخها، وبعدها الكمية والتقطيع */
+    /* ترتيب العميل: الصورة ← الاسم ← السعر ← عن القطعة ومكانها ← الطبخ ← وبعدها الكمية والتقطيع، وزر السلة ثابت */
     const about = `<section class="pd-about"><h2>${L("عن ", "About ")}${esc(p.name)}</h2><p>${esc(p.info)}</p>
       ${p.spec ? `<div class="pd-info__spec">${U.spec(p.spec)}</div>` : ""}
+      ${where}
       ${(p.uses || []).some(u => D.USES[u].how) ? `<h3>${L("أنسب طبخة لها، والطريقة", "Best ways to cook it")}</h3>${p.uses.filter(u => D.USES[u].how).map(u => `<details class="how-to"><summary>${icon(D.USES[u].ic)}<span>${esc(D.USES[u].n)}</span>${icon("chevL", "", 2.2)}</summary><ol>${D.USES[u].how.map(s => `<li>${esc(s)}</li>`).join("")}</ol></details>`).join("")}` : ""}</section>`;
 
     return {
@@ -68,7 +69,6 @@ module.exports = function (ctx) {
       ${p.uses && !isExtra ? `<div class="use-tags">${p.uses.map(u => `<span>${icon(D.USES[u].ic)}${D.USES[u].n}</span>`).join("")}</div>` : ""}</div>
     ${p.spec ? `<div class="pd-info__spec">${U.spec(p.spec)}</div>` : ""}
   </section>` : ""}
-  ${where}
   ${pair.length ? `<section class="section"><div class="sec-head"><h2>${esc(T.pair)}</h2><p>${tpl(T.pairSub)}</p></div><div class="rail">${U.grid(pair)}</div></section>` : ""}
   <section class="section"><div class="sec-head"><h2>${isExtra ? L("عدّة ثانية", "More kit") : L("قطعيات " + a.n + " ثانية", "More " + a.n.toLowerCase() + " cuts")}</h2><a class="seeall" href="${isExtra ? "shop.html?a=extra" : a.k + ".html"}">${L("الكل", "All")} ${icon("chevL")}</a></div><div class="rail">${U.grid(related)}</div></section>
 </div>`

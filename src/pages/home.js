@@ -89,7 +89,7 @@ module.exports = function (ctx) {
       const F = T.features, it = F.items || [], R = D.R;
       const media = [
         `<span class="feat__mark">${U.mark()}</span><span class="feat__bub"><i class="live"></i>${esc(F.bubble || "")}</span>`,
-        `<img class="feat__ch" src="${R}assets/img/site/butcher-pose.webp" alt="" decoding="async" loading="lazy"><img class="feat__ch" src="${R}assets/img/site/chef-pose.webp" alt="" decoding="async" loading="lazy">`,
+        `<img class="feat__ch" src="${U.site("butcher-pose")}" alt="" decoding="async" loading="lazy"><img class="feat__ch" src="${U.site("chef-pose")}" alt="" decoding="async" loading="lazy">`,
         `<img class="feat__herd" src="${R}assets/img/herd/lamb.png" alt="" decoding="async" loading="lazy"><span class="feat__pin" style="--x:30%;--y:38%">1</span><span class="feat__pin" style="--x:56%;--y:30%">2</span><span class="feat__pin" style="--x:72%;--y:52%">3</span>`,
         `<span class="feat__cuts">${["kabsa", "cubes", "slices", "steaks", "mince", "kebab"].filter(k => D.PREPS[k]).map((k, j) => `<i style="--j:${j}">${esc(D.PREPS[k].n)}</i>`).join("")}</span><span class="feat__free">${L("0 ر.س", "SAR 0")}</span>`
       ];

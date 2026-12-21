@@ -70,7 +70,7 @@ ${(m.ogImage || D.IMAGES["og-share"]) ? `<meta property="og:image" content="${C.
 <link rel="stylesheet" href="${R}assets/css/style.css?v=${V("assets/css/style.css")}">
 <style id="theme">:root{--accent:${esc(D.THEME.accent || "#A3282B")}}</style>
 ${m.preload ? `<link rel="preload" as="image" href="${m.preload}">` : ""}
-${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
+${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>`;
 
   const ticker = () => (T().ticker || []).length ? `<div class="util" role="note"><div class="util__track"><span>${T().ticker.map(t => `<i>${esc(tpl(t))}</i>`).join("")}</span></div></div>` : "";

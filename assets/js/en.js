@@ -30,19 +30,9 @@
         sugg: ["Try the {name}: {short}.", "Cooking {use}? The {name} won't let you down.", "See the {name}? {short}. {price}."],
         hover: ["{name}: {short}.", "{name}… {short}. Good for {uses}."],
         pickChef: ["Great pick! Let me put on my gloves and mask, then I'll prep it.", "Good taste! One second while I suit up for cutting."],
-        butcherHi: ["{name}? Great choice. How should I prep it?", "Let me see… {name}! Tell me the cut and weight and it's done."],
-        prep: ["{prep}, got it. {d}.", "Sure thing, {prep}. {d}."],
-        kg: ["{kg} feeds about {n}.", "{kg}? Nice, that's roughly {n}."],
-        mar: ["{n} marinade? You know what you're doing.", "{n}… my personal favourite."],
-        marNone: ["Plain? You like to be in control. Respect."],
-        skew: ["I'll skewer it so it goes straight on the coals."],
-        size: ["{l}, about {kg} kg after prep."],
-        style: ["{n}: {d}."],
-        butcherIdle: ["The knife's ready, I'm ready… just waiting on you.", "Don't worry about the cutting, it's free, any style.", "Take your time, but this cut wants to go home."],
+        butcherHi: ["{name}? Great choice. Have a read, and I'll cut it when you're ready.", "Suited up! Read about the {name}, the cutting is on me."],
         animal: ["Here's the {n}. What catches your eye?"],
         open: ["There you go, the fridge is open. Drag or use the arrows."],
-        chopping: ["One sec… chop, chop, chop."],
-        done: ["Done, wrapped in butcher paper and in your cart.", "Here you go! It's in your cart. Fancy another cut?"],
         back: ["Back again? The fridge is waiting. What's next?", "Nice. Shall we keep going? I've got ideas."]
       }
     },
@@ -275,9 +265,9 @@
       creed: { line: "Saudi and premium. Nothing else.", kicker: "Our philosophy", title: "We only sell premium Saudi meat.", sub: "Every cut is a local product, chosen with care. Nothing imported, no second grade.", name: "Why “Tawwah”?", nameSub: "It means “just now”: we cut nothing until you order." },
       footer: { about: "An online butcher and cooking advisor: tell us the occasion and we'll cut the meat for your dish, to the gram.", copyright: "© 2026 Tawwah · Kingdom of Saudi Arabia" },
       home: {
-        seoTitle: "Tawwah · Meat advisor & butcher: meat cut for your occasion, to the gram",
+        seoTitle: "Tawwah · Online butcher & meat advisor in Saudi Arabia",
         seoDesc: "Tell the Tawwah advisor the occasion (BBQ, kabsa, a whole carcass, steak) and it works out the quantity to the gram, plus the cut, marinade and charcoal. Lamb, camel and veal, with free cutting.",
-        hero: { eyebrow: "A meat advisor, not just a shop", title: "More than an online butcher.", em: "Your meat advisor.", sub: "Tell us the occasion and headcount. The advisor works out every cut to the gram.", cta1: "Start with the advisor", cta2: "Enter the butcher shop", s1: "animals", s2: "cuts", s3: "SAR for cutting" },
+        hero: { title: "More than an online butcher.", em: "Your meat advisor.", sub: "Tell us the occasion and headcount. The advisor works out every cut to the gram.", cta1: "Start with the advisor", cta2: "Enter the butcher shop" },
         start: { title: "Fresh meat, cut for your dish.", sub: "We cut it after you order, and you pick the delivery day and time.", cta1: "Choose your dish", cta2: "Shop the meat" },
         features: { bubble: "How many guests?", kicker: "What sets us apart", title: "An advisor first, a shop second.", sub: "Everything you need to order right the first time.", items: [
           { t: "The advisor", d: "Asks about the occasion and headcount, then gives you a plan to the gram you can order in one tap.", go: "Start now" },

@@ -2,7 +2,7 @@
    توّه، الجزار والشيف: الشخصية الكاملة في أسفل الشاشة
    الشخصية تقف في الركن (يسار في العربية، يمين في الإنجليزية)، وأسئلة المستشار
    في فقاعة كلام بجانبها. واحدة فقط على المسرح: الجزار ثم يسلّم للشيف.
-   الحالات: peek (واقف ينتظر) · open (يكلّمك) · mini (يطل من الركن) · off (العميل قفله بـ ×، ويرجع فقط لو طلب المستشار)
+   الحالات: peek (واقف ينتظر) · open (يكلّمك) · mini (يطل من الركن) · off (العميل قفله بـ ×: يبقى زر صغير بوجهه يرجّعه)
    ========================================================= */
 window.NUDJ_CMP = (function () {
   "use strict";
@@ -11,10 +11,12 @@ window.NUDJ_CMP = (function () {
   const KEY = "nudj_cmp";
   const file = (document.body && document.body.dataset.file) || "";
   const OFF = { "admin.html": 1, "advisor.html": 1, "cart.html": 1, "checkout.html": 1, "login.html": 1, "order.html": 1 };
-  let el = null, view = null, state = "peek", who = "butcher", idleT = null;
+  let hi = "", el = null, view = null, state = "peek", who = "butcher", idleT = null;
 
-  const img = (p, talk) => R + "assets/img/site/" + p + "-pose" + (talk ? "-talk" : "") + ".webp";
-  const ch = p => `<figure class="cmp__ch cmp__ch--${p}${p === who ? " is-on" : ""}" data-ch="${p}" aria-hidden="true"><img src="${img(p)}" alt="" decoding="async"><img class="o" src="${img(p, 1)}" alt="" decoding="async"></figure>`;
+  /* صفحة قطعة لحم: الجزار بدأ الشغل، فيلبس لبس التقطيع الكامل (كمامة وقفازات وغطاء شعر) */
+  const prod = D.byId(document.body && document.body.dataset.product), WORK = !!(prod && prod.sold !== "piece");
+  const img = (p, talk) => U.site(p + (WORK && p === "butcher" ? "-work-pose" : "-pose" + (talk ? "-talk" : "")));
+  const ch = p => `<figure class="cmp__ch cmp__ch--${p}${p === who ? " is-on" : ""}" data-ch="${p}" aria-hidden="true"><img src="${img(p)}" alt="" decoding="async">${WORK && p === "butcher" ? "" : `<img class="o" src="${img(p, 1)}" alt="" decoding="async">`}</figure>`;
   /* النصوص والتوقيت من لوحة التحكم ← «الملحمة والشخصيات» (D.COMPANION) */
   const CF = D.COMPANION || {};
   const HINT = {
@@ -36,7 +38,7 @@ window.NUDJ_CMP = (function () {
   }
   function hint() {
     const h = el.querySelector(".cmp__hint"); if (!h) return;
-    const t = HINT[who];
+    const t = hi && who === "butcher" ? [hi, ""] : HINT[who];
     h.innerHTML = `<b>${U.esc(t[0])}</b>${t[1] ? `<small>${U.esc(t[1])}</small>` : ""}`; h.hidden = !t[0] && !t[1];
   }
   function mountAdvisor() {
@@ -73,18 +75,25 @@ window.NUDJ_CMP = (function () {
     el.innerHTML = `<div class="cmp__panel" role="dialog" aria-label="${L("مستشار توّه: الجزار والشيف", "Tawwah advisor: the butcher and the chef")}"></div>
   <button type="button" class="cmp__hint" data-cmp-open></button>
   <button type="button" class="cmp__cast" data-cmp-open aria-label="${L("اسأل الجزار والشيف", "Ask the butcher and the chef")}"><span class="cmp__disc" aria-hidden="true"></span><span class="cmp__mask">${ch("butcher")}${ch("chef")}</span></button>
-  <button type="button" class="cmp__min" data-cmp-min aria-label="${L("إخفاء الجزار", "Hide the butcher")}">${U.icon("x", "", 2.4)}</button>`;
+  <button type="button" class="cmp__min" data-cmp-min aria-label="${L("إخفاء الجزار", "Hide the butcher")}">${U.icon("x", "", 2.4)}</button>
+  <button type="button" class="cmp__back" data-cmp-back aria-label="${L("رجّع الجزار", "Bring the butcher back")}"><img src="${U.site("butcher")}" alt=""><span>${L("المستشار", "Advisor")}</span></button>`;
     document.body.appendChild(el);
     let s0 = "peek"; try { s0 = sessionStorage.getItem(KEY) || "peek"; } catch (e) { }
     if (document.body.classList.contains("page-advisor")) s0 = "open";
     if (s0 === "open" && !document.body.classList.contains("page-advisor") && window.innerWidth < 760 && !CF.openOnMobile) s0 = "peek";
     /* المتجر على الجوال: للي عارف وش يبغى، فالجزار يطل براسه بس وما يغطي المنتجات */
     if (s0 === "peek" && (document.body.classList.contains("page-product") || document.body.classList.contains("page-shop") && window.innerWidth < 760)) s0 = "mini";
+    /* جاي من الثلاجة: الجزار يستلم القطعة بجملة، وبعدها يوقف على جنب */
+    try { if (WORK && sessionStorage.getItem("nudj_from_scene") === prod.id && !isOff() && s0 !== "open") {
+      const ls = ((D.SCENE || {}).lines || {}).butcherHi || []; hi = (ls[Math.floor(Math.random() * ls.length)] || "").replace("{name}", prod.name);
+      if (hi) { s0 = "peek"; setTimeout(() => { hi = ""; if (state === "peek") set("mini"); }, 7000); }
+    } } catch (e) { }
     if (isOff()) s0 = "off";
     el.dataset.state = "enter";
     setTimeout(() => set(s0), 450);
     el.addEventListener("click", e => {
-      if (e.target.closest("[data-cmp-min]")) { markOff(true); set("off"); if (window.NUDJ_APP) window.NUDJ_APP.toast(L("تمام، أخفيته. تلقاه دايماً في «المستشار».", "Hidden. You can always find it under “Advisor”."), { icon: "check" }); return; }
+      if (e.target.closest("[data-cmp-min]")) { markOff(true); set("off"); if (window.NUDJ_APP) window.NUDJ_APP.toast(L("تمام، أخفيته. اضغط صورته الصغيرة تحت ويرجع لك.", "Hidden. Tap his small photo below to bring him back."), { icon: "check" }); return; }
+      if (e.target.closest("[data-cmp-back]")) { markOff(false); set("open"); return; }
       if (e.target.closest("[data-cmp-open]")) { set(state === "open" ? (isOff() ? "off" : "peek") : "open"); }
     });
     drag(el.querySelector(".cmp__cast"));
@@ -123,6 +132,6 @@ window.NUDJ_CMP = (function () {
     c.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
     c.addEventListener("dragstart", e => e.preventDefault());
   }
-  function open() { if (!el) init(); if (el) set("open"); }
+  function open() { markOff(false); if (!el) init(); if (el) set("open"); }
   return { init, open, ok, set: s => el && set(s) };
 })();

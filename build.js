@@ -121,17 +121,38 @@ ${MODULES.map(n => wrap(n, "src/pages/" + n + ".js")).join(String.fromCharCode(1
 const ctx = { D, U, C, S, V, h: U.h, R: "", contentHash };
 const render = require("./src/shell.js")(ctx);
 
+/* ---------- سياسة الحماية (CSP): ما يشتغل في الصفحة إلا ملفاتنا، والسكربتات المضمّنة ببصمتها ----------
+   GitHub Pages ما يدعم ترويسات، فالسياسة وسم meta. ترجمة قوقل مسموحة في المتجر فقط، و GitHub API في اللوحة فقط. */
+const secure = (html, o) => {
+  o = o || {};
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => "'sha256-" + crypto.createHash("sha256").update(m[1]).digest("base64") + "'");
+  const own = "'self'" + (o.abs ? " " + new URL(C.base).origin : "");
+  const g = o.admin ? "" : " https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com";
+  const db = (C.backend && C.backend.url) ? " " + new URL(C.backend.url).origin : "";
+  const csp = [
+    "default-src " + own,
+    "script-src " + own + (hashes.length ? " " + hashes.join(" ") : "") + g,
+    "style-src " + own + " 'unsafe-inline' https://fonts.googleapis.com" + g,
+    "font-src " + own + " data: https://fonts.gstatic.com",
+    "img-src " + own + " data: blob:" + (o.admin ? "" : " https://www.gstatic.com https://fonts.gstatic.com https://translate.google.com https://translate.googleapis.com https://www.google.com"),
+    "connect-src " + own + db + (o.admin ? " https://api.github.com" : g),
+    "frame-src" + (o.admin ? " 'none'" : " 'self' https://translate.google.com"),
+    "object-src 'none'", "base-uri " + own, "form-action 'self'"
+  ].join("; ");
+  return html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n<meta name="referrer" content="strict-origin-when-cross-origin">`);
+};
+
 /* ---------- الصفحات: العربية في الجذر + لوحة التحكم، والإنجليزية في en/ ---------- */
 let pages = [];
 MODULES.concat(["admin"]).forEach(m => { pages = pages.concat(require("./src/pages/" + m + ".js")(ctx)); });
 const produced = [];
-pages.forEach(p => { write(p.file, render(p, p.main)); produced.push(p.file); });
+pages.forEach(p => { write(p.file, secure(render(p, p.main), { admin: p.name === "admin" })); produced.push(p.file); });
 
 const ctxEn = { D: EN.D, U: EN.U, C: EN.C, S: EN.S, V, h: EN.U.h, R: "../", contentHash };
 const renderEn = require("./src/shell.js")(ctxEn);
 let pagesEn = [];
 MODULES.forEach(m => { pagesEn = pagesEn.concat(require("./src/pages/" + m + ".js")(ctxEn)); });
-pagesEn.forEach(p => { write("en/" + p.file, renderEn(p, p.main)); produced.push("en/" + p.file); });
+pagesEn.forEach(p => { write("en/" + p.file, secure(renderEn(p, p.main))); produced.push("en/" + p.file); });
 
 /* ---------- صفحة 404 (مسارات مطلقة) + تحويل الروابط القديمة ---------- */
 {
@@ -156,6 +177,8 @@ if(t)location.replace(t);})();</script>`;
   /* /en/…: الصفحة تصير إنجليزية (ltr) وقاعدة الروابط en/ قبل تحميل أي ملف */
   const langBase = `<script>(function(){var en=/\\/en\\//.test(location.pathname),h=document.documentElement;if(en){h.lang="en";h.dir="ltr";}document.write('<base href="${C.base}'+(en?"en/":"")+'">');})();</script>`;
   html = html.replace("<head>", `<head>\n${langBase}\n${redirect}`);
+  /* السياسة قبل أي سكربت، والقاعدة base تُكتب بسكربت معروف البصمة */
+  html = secure(html, { abs: 1 }); { const m = html.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0]; html = html.replace(m, "").replace("<head>", () => "<head>\n" + m); }
   write("404.html", html); produced.push("404.html");
 }
 const stub = (file, js, fallback) => {
