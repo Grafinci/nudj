@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /src/
 
-Sitemap: https://mohamed-sr-designer.github.io/nudj/sitemap.xml
+Sitemap: https://grafinci.github.io/nudj/sitemap.xml

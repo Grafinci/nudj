@@ -332,7 +332,7 @@ window.NUDJ_STATS = (function () {
     const cities = C.cities_ar || C.cities, cityW = {}; cities.forEach((c, i) => { cityW[c] = [40, 22, 12, 10, 9, 7][i] || 5; });
     const people = [];
     const newPerson = () => { const p = { name: "عميل تجريبي " + String(people.length + 1).padStart(3, "0"), phone: "5" + String(Math.floor(10000000 + rnd() * 89999999)), city: wpick(cityW) }; people.push(p); return p; };
-    const payW = { mada: 30, applepay: 28, card: 12, tamara: 12, cod: 18 };
+    const payW = { mada: 30, applepay: 28, card: 12, tamara: 30 };
     const now = Date.now(), out = [], traf = [];
     const DAYS = 180;
     for (let d = DAYS - 1; d >= 0; d--) {

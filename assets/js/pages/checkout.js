@@ -27,7 +27,7 @@
     const t = S.cart.totals(ls, coupon);
     return U.receipt({
       cls: "receipt--compact", kicker: L("ملخص الطلب", "Order summary"),
-      lines: ls.map(U.lineForReceipt).filter(Boolean),
+      lines: ls.map(U.lineForReceipt).filter(Boolean).concat(U.giftLine((S.gift.state(ls) || {}).pick, D.CONFIG.gift.grams) || []),
       totals: [
         [L("اللحم", "Meat"), U.money2(t.meat)],
         t.discount ? [L("خصم ", "Discount ") + U.esc(t.coupon), "−" + U.money2(t.discount), "is-disc"] : null,
@@ -64,7 +64,7 @@
     const sec = (title, body) => `<section class="co-sec"><h2 class="co-sec__h"><span class="num">0${++n}</span>${title}</h2>${body}</section>`;
     root.innerHTML = `<ol class="co-steps" id="coSteps"></ol><div class="co">
       <div class="co__main">
-        <div id="tipsBox">${tipsBox()}</div>
+        <div id="tipsBox">${A.boostHTML()}${tipsBox()}</div>
         ${sec(L("بيانات التواصل", "Contact details"), contactSec())}
         ${sec(L("عنوان التوصيل", "Delivery address"), `<div id="addrBox">${addrSec()}</div>`)}
         ${sec(L("موعد التوصيل", "Delivery time"), `<div class="card"><div class="days" id="days" role="radiogroup" aria-label="${L("اليوم", "Day")}"></div><div class="times" id="times" role="radiogroup" aria-label="${L("الفترة", "Time slot")}"></div></div>`)}
@@ -74,7 +74,7 @@
       <aside class="co__sum" id="sumBox" aria-label="${L("ملخص الطلب", "Order summary")}">${summary(ls)}</aside>
     </div>`;
     const prev = pay && pay.value();
-    pay = A.payMethods($("#payBox"), { cod: true });
+    pay = A.payMethods($("#payBox"));
     if (prev) { const r = $(`#payBox input[value="${prev}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); } }
     const picker = A.slotPicker($("#days"), $("#times"), { onChange: s => { slot = s; } });
     slot = picker.get();
@@ -91,7 +91,7 @@
   function refreshSummary() {
     const ls = S.cart.get(); const t = S.cart.totals(ls, coupon);
     $("#sumBox").innerHTML = summary(ls);
-    const tb = $("#tipsBox"); if (tb) tb.innerHTML = tipsBox();
+    const tb = $("#tipsBox"); if (tb) tb.innerHTML = A.boostHTML() + tipsBox();
     if (bar) $("#abTotal").textContent = cur(t.total);
   }
 
@@ -135,6 +135,7 @@
   }
 
   S.on("addr", () => { const b = $("#addrBox"); if (b) b.innerHTML = addrSec(); steps(); });
+  S.on("cart", () => { if (S.cart.get().length && $("#sumBox")) refreshSummary(); });
   S.on("auth", render);
   render();
 })();

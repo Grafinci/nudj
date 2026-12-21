@@ -13,17 +13,16 @@
     const o = S.orders.get(q.get("id"));
     if (!o) { root.innerHTML = U.empty("receipt", L("ما لقينا هذي الفاتورة", "We couldn't find this receipt"), L("يمكن الرابط قديم أو الطلب محفوظ على جهاز ثاني.", "The link may be old, or the order was saved on another device."), `<a class="btn btn--ember" href="account.html?s=orders">${L("طلباتي", "My orders")}</a>`); return; }
     const t = o.totals, cancelled = o.status === "cancelled";
-    const cod = o.payment && (o.payment.k === "cod" || o.payment === "الدفع عند الاستلام");
     /* الاسم من الإعدادات بلغة الصفحة، والمحفوظ مع الطلب احتياط */
     const payName = typeof o.payment === "string" ? o.payment : (o.payment && ((C.payments || []).find(x => x.k === o.payment.k) || {}).n) || (o.payment && o.payment.n) || "";
     const win = o.slot ? (C.windows || []).find(w => w.h === o.slot.h) : null;
     const slotTxt = o.slot ? (o.slot.date ? U.fmtDate(o.slot.date, { weekday: "long", day: "numeric", month: "long", year: undefined }) : o.slot.dateLabel) + " · " + (win ? win.l : o.slot.time) : L("غير محدد", "Not set");
-    const lines = o.items.map(it => U.lineForReceipt(Object.assign({}, it, { base: it.base, adds: it.adds }))).filter(Boolean);
+    const lines = o.items.map(it => U.lineForReceipt(Object.assign({}, it, { base: it.base, adds: it.adds }))).filter(Boolean).concat(U.giftLine(o.gift) || []);
     const rc = U.receipt({
       cls: "receipt--order" + (isNew ? " is-printing" : "") + (cancelled ? " is-void" : ""),
-      kicker: L("فاتورة ضريبية مبسّطة", "Simplified tax invoice"),
+      kicker: U.filled(C.contact.vatNo) ? L("فاتورة ضريبية مبسّطة", "Simplified tax invoice") : L("ملخص الطلب", "Order summary"),
       meta: [[L("رقم الطلب", "Order no."), `<span class="num">${U.esc(o.id)}</span>`], [L("التاريخ", "Date"), U.fmtDate(o.date, { day: "2-digit", month: "2-digit", year: "numeric" }) + " · " + U.fmtTime(o.date)],
-        [L("التوصيل", "Delivery"), U.esc(slotTxt)], [L("الدفع", "Payment"), U.esc(payName)], [L("الرقم الضريبي", "VAT no."), U.esc(D.CONFIG.contact.vatNo)]],
+        [L("التوصيل", "Delivery"), U.esc(slotTxt)], [L("الدفع", "Payment"), U.esc(payName)], U.filled(C.contact.vatNo) ? [L("الرقم الضريبي", "VAT no."), U.esc(C.contact.vatNo)] : null].filter(Boolean),
       lines,
       totals: [
         [L("اللحم", "Meat"), U.money2(t.meat)],
@@ -36,7 +35,7 @@
       ].filter(Boolean),
       save: cancelled ? "" : U.saveNote(o.items),
       code: o.id,
-      stamp: cancelled ? L("ملغي", "Void") : cod ? L("الدفع عند الاستلام", "Cash on delivery") : L("مدفوع", "Paid"),
+      stamp: cancelled ? L("ملغي", "Void")  : C.demo ? L("نسخة عرض", "Demo") : L("مدفوع", "Paid"),
       foot: L("شكراً لك، نقطّعها لك على طبختك.", "Thank you, we cut it for your dish.")
     });
     const cur = cancelled ? -1 : Math.max(0, STEPS.findIndex(s => s.k === o.status));
@@ -47,6 +46,7 @@
         <div class="order__rc"><div class="printer" aria-hidden="true"><span></span></div>${rc}</div>
         <aside class="order__side">
           <div class="card track"><h2>${L("حالة الطلب", "Order status")}</h2>${cancelled ? `<p class="track__void">${U.icon("x", "", 2.4)}${L("أُلغي هذا الطلب", "This order was cancelled")}</p>` : `<span class="track__now">${U.icon(STEPS[cur].ic, "", 2)}${U.esc(STEPS[cur].n)} · ${cur + 1}/${STEPS.length}</span><ol>${STEPS.map((s, i) => `<li class="${i < cur || (i === cur && s.k === "done") ? "done" : i === cur ? "now" : ""}"><span>${U.icon(i < cur ? "check" : s.ic)}</span><b>${U.esc(s.n)}</b><small class="num">${i <= cur ? when(s.k) : s.k === "onway" && o.slot ? U.esc(win ? win.l : o.slot.time) : ""}</small><p>${U.esc(s.d)}</p></li>`).join("")}</ol>`}</div>
+          ${o.pin && !cancelled && o.status !== "done" ? `<div class="card pin-card"><b>${L("كود الاستلام", "Delivery code")}</b><span class="num">${U.esc(o.pin)}</span><small>${L("أعطه للمندوب بعد ما تستلم طلبك.", "Give it to the driver once you have your order.")}</small></div>` : ""}
           ${a ? `<div class="card"><h2>${U.icon("pin")}${L("التوصيل إلى", "Deliver to")}</h2><p><b>${U.esc(A.addrLabel(a.label))}</b><br>${U.esc(A.addrLine(a))}${a.notes ? `<br><small class="muted">${U.esc(a.notes)}</small>` : ""}</p></div>` : ""}
           <div class="row-btns row-btns--col">
             <button type="button" class="btn btn--ember" data-reorder>${U.icon("refresh")}${L("اطلبها مرة ثانية", "Order it again")}</button>

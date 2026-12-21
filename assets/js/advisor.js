@@ -17,6 +17,14 @@ window.NUDJ_ADVISOR = (function () {
   const esc = U.esc, icon = U.icon;
   const KEY = "nudj_adv";
   const up = kg => Math.max(0.5, Math.ceil(kg * 2 - 1e-9) / 2);
+  /* يقسّم وزن الخطة على الأصناف بأنصاف الكيلو: يُقرَّب المجموع مرة وحدة، مو كل صنف لوحده (10 أشخاص × 350 جم = 3.5 كجم، مو 4) */
+  function split(raw) {
+    const goal = up(raw.reduce((t, x) => t + x, 0)), out = raw.map(x => Math.max(0.5, Math.floor(x * 2 + 1e-9) / 2));
+    const left = raw.map((x, i) => x - out[i]); let sum = out.reduce((t, x) => t + x, 0);
+    while (sum < goal - 1e-9) { const i = left.indexOf(Math.max.apply(null, left)); out[i] += 0.5; left[i] -= 0.5; sum += 0.5; }
+    return out;
+  }
+  const byHalf = () => L("الوزن للحم النيء، ومجموع الخطة مقرّب لأقرب نصف كيلو فوق.", "Weights are for raw meat, and the plan total is rounded up to the nearest half kilo.");
   const r2 = n => Math.round(n * 100) / 100;
 
   /* ---------------- الحالة ---------------- */
@@ -34,6 +42,8 @@ window.NUDJ_ADVISOR = (function () {
   const needMeat = () => !st.sections.length && !st.hints.animal && !st.meatSkip;
   const animalsOpt = keys => keys.filter(aOn).map(k => ({ k, n: aName(k) }));
   const priceOf = id => D.byId(id).price;
+
+  const mixSteaks = () => AD.steaks.filter(id => { const p = D.byId(id); return p && !p.hidden && !D.locked(p); }).slice(0, 2);
 
   /* ---------------- الأسئلة ---------------- */
   const hasSkew = a => (a.forms || []).some(k => { const f = AD.grillForms.find(x => x.k === k); return f && f.skew; });
@@ -55,11 +65,11 @@ window.NUDJ_ADVISOR = (function () {
       : { grill: "كم شخص على الشواية؟", feast: "كم شخص معزوم؟", carcass: "كم شخص بتكفيهم الذبيحة؟", steak: "كم شخص على العشاء؟", weekly: "كم شخص في البيت؟", ask: "لكم شخص تبغى تطبخها؟" })[a.occ] },
     forms: { type: "multi", max: 3, ask: () => L("وش تبغى على الشواية؟ قطع، شرائح، ولا قطع سليمة؟ تقدر تختار لين ثلاثة.", "What do you want on the grill? Cubes, slices or whole cuts? You can pick up to three."), opts: () => AD.grillForms.map(f => ({ k: f.k, n: f.n, d: f.d })) },
     gAnimal: { type: "chips", ask: () => L("أي لحم تفضّل؟", "Which meat do you prefer?"),
-      opts: a => { const ks = D.ANIMALS.map(x => x.k).filter(k => !(a.forms || []).length || (a.forms || []).some(f => AD.grillForms.find(g => g.k === f).pick[k])); return [{ k: "mix", n: L("نوّع لي", "Mix it up"), d: L("الأنسب لكل نوع", "The best for each style") }].concat(animalsOpt(ks)); } },
+      opts: a => { const ks = D.shown().map(x => x.k).filter(k => !(a.forms || []).length || (a.forms || []).some(f => AD.grillForms.find(g => g.k === f).pick[k])); return [{ k: "mix", n: L("نوّع لي", "Mix it up"), d: L("الأنسب لكل نوع", "The best for each style") }].concat(animalsOpt(ks)); } },
     marinade: { type: "chips", ask: () => L("تبغى نتبّلها لك؟ التتبيل خدمة إضافية تنحسب بالكيلو.", "Shall we marinate it for you? Marinating is an extra, charged per kilo."), opts: () => D.MARINADES.map(m => ({ k: m.k, n: m.n, d: m.d, p: m.p, per: "/" + KG })) },
     skewer: { type: "chips", skip: a => !hasSkew(a), ask: () => L("نسيّخها لك جاهزة على أسياخ؟", "Shall we put it on skewers for you, ready to grill?"),
       opts: () => [yes(L("إيه سيّخوها", "Yes, skewer it"), D.SERVICES.skewer.p, "/" + KG), { k: "no", n: L("لا، أسيّخها بنفسي", "No, I'll do it myself") }] },
-    tools: { type: "multi", min: 0, ask: () => L("وعدّة الشواء؟ حسبت لك الكميات على عددكم.", "And the BBQ kit? I've worked out the quantities for your group."), opts: toolsOpts, def: () => ["charcoal"] },
+    tools: { type: "multi", min: 0, ask: () => L("وعدّة الشواء؟ حسبت لك الكميات على عددكم.", "And the BBQ kit? I've worked out the quantities for your group."), opts: toolsOpts },
     dish: { type: "chips", ask: () => L("وش الطبخة؟", "What are you cooking?"), opts: () => AD.dishes.map(d => ({ k: d.k, n: d.n })) },
     fAnimal: { type: "chips", ask: a => L("أي لحم للـ" + dish(a).n + "؟", "Which meat for the " + lc(dish(a).n) + "?"), opts: a => animalsOpt(dish(a).animals) },
     mode: { type: "chips", skip: a => !(a.people >= 12 && ["lamb", "goat"].indexOf(a.fAnimal) > -1 && ["kabsa", "mandi"].indexOf(a.dish) > -1),
@@ -80,13 +90,13 @@ window.NUDJ_ADVISOR = (function () {
     cSkew: { type: "chips", skip: a => !(a.cPrep && D.PREPS[a.cPrep] && D.PREPS[a.cPrep].skew), ask: () => L("نسيّخها لك جاهزة على أسياخ؟", "Shall we put it on skewers for you, ready to grill?"),
       opts: () => [yes(L("إيه سيّخوها", "Yes, skewer it"), D.SERVICES.skewer.p, "/" + KG), { k: "no", n: L("لا، أسيّخها بنفسي", "No, I'll do it myself") }] },
     cSpice: { type: "multi", min: 0, ask: () => L("تبغى بهارات معها؟", "Want spices with it?"), opts: () => ["spice-kabsa", "spice-mandi", "spice-grill"].map(id => ({ k: id, n: D.byId(id).name.replace(/ 100 (جم|g)$/, ""), p: priceOf(id), per: L("/كيس", "/bag") })) },
-    steakCut: { type: "chips", ask: () => L("أي ستيك؟", "Which steak?"), opts: () => AD.steaks.map(id => { const p = D.byId(id); return { k: id, n: p.name, d: p.short, p: p.price, per: "/" + KG, abs: true }; }).concat([{ k: "mix", n: L("نوّع لي", "Mix it up"), d: L("ريب آي + تندرلوين", "Ribeye + tenderloin") }]) },
+    steakCut: { type: "chips", ask: () => L("أي ستيك؟", "Which steak?"), opts: () => AD.steaks.filter(id => { const p = D.byId(id); return p && !p.hidden && !D.locked(p); }).map(id => { const p = D.byId(id); return { k: id, n: p.name, d: p.short, p: p.price, per: "/" + KG, abs: true }; }).concat([{ k: "mix", n: L("نوّع لي", "Mix it up"), d: mixSteaks().map(id => D.byId(id).name).join(" + ") }]) },
     where: { type: "chips", ask: () => L("على الفحم ولا بالمقلاة؟", "Over charcoal or in a pan?"), opts: () => [{ k: "coal", n: L("على الفحم", "Over charcoal"), d: L("أضيف لك الفحم", "I'll add charcoal") }, { k: "pan", n: L("مقلاة أو فرن", "Pan or oven") }] },
     sMarinade: { type: "chips", ask: () => L("الستيك الطيب يكفيه ملح خشن. تبغى تتبيلة؟", "A good steak only needs coarse salt. Want a marinade?"), opts: () => [{ k: "none", n: L("ملح خشن فقط", "Coarse salt only"), p: 0 }, { k: "herb", n: D.marinade("herb").n, p: D.marinade("herb").p, per: "/" + KG }] },
     days: { type: "chips", ask: () => L("كم يوم تطبخون لحم في الأسبوع؟", "How many days a week do you cook meat?"), opts: () => [{ k: "3", n: L("3 أيام", "3 days") }, { k: "5", n: L("5 أيام", "5 days") }, { k: "7", n: L("كل يوم", "Every day") }] },
     items: { type: "multi", ask: () => L("وش تطبخون عادة؟ اختر كل اللي يناسبكم.", "What do you usually cook? Pick everything that applies."), opts: () => AD.weekly.map(w => ({ k: w.k, n: w.n })) },
     wAnimal: { type: "chips", ask: () => L("أي لحم في البيت؟", "Which meat at home?"), opts: () => [{ k: "mix", n: L("نوّع لي", "Mix it up") }].concat(animalsOpt(["lamb", "veal", "beef", "camel"])) },
-    qAnimal: { type: "chips", ask: () => L("عن أي ماشية؟", "Which animal?"), opts: () => animalsOpt(D.ANIMALS.map(x => x.k)) },
+    qAnimal: { type: "chips", ask: () => L("عن أي ماشية؟", "Which animal?"), opts: () => animalsOpt(D.shown().map(x => x.k)) },
     qCut: { type: "chips", ask: a => L("أي قطعة " + aName(a.qAnimal) + "؟", "Which " + lc(aName(a.qAnimal)) + " cut?"), opts: a => D.cutsOf(a.qAnimal).filter(p => p.sold === "kg").map(p => ({ k: p.id, n: p.name, p: p.price, per: "/" + KG, abs: true })) },
     qNext: { type: "chips", ask: a => aboutCut(a.qCut), html: true,
       opts: a => [{ k: "plan", n: L("احسب لي كمية لعزومة", "Work out a quantity for a gathering") }, { k: "another", n: L("اسأل عن قطعة ثانية", "Ask about another cut"), act: true }, { k: "add", n: L("أضف 1 كجم للسلة", "Add 1 kg to cart"), act: true }, { k: "open", n: L("افتح صفحة القطعة", "Open the cut's page"), act: true, href: U.url.product(a.qCut) }] }
@@ -153,7 +163,7 @@ window.NUDJ_ADVISOR = (function () {
       forms.forEach(f => {
         let ak = a.gAnimal;
         if (ak === "mix" || !f.pick[ak]) {
-          const pref = ["lamb", "beef", "veal", "camel", "goat", "buffalo"].filter(k => f.pick[k] && aOn(k));
+          const pref = ["lamb", "camel", "veal", "beef", "goat", "buffalo"].filter(k => f.pick[k] && aOn(k));
           const pk = ak === "mix" ? (pref.find(k => used.indexOf(k) < 0) || pref[0]) : pref[0];
           if (ak !== "mix") notes.push(L(f.n + " من " + aName(ak) + " ما تتوفر عندنا، اخترت لك " + aName(pk) + ".", f.n + " isn't available in " + lc(aName(ak)) + ", I picked " + lc(aName(pk)) + " instead."));
           ak = pk;
@@ -161,12 +171,18 @@ window.NUDJ_ADVISOR = (function () {
         used.push(ak);
         const pk = f.pick[ak], id = Array.isArray(pk) ? pk[0] : pk, prep = Array.isArray(pk) ? pk[1] : f.prep, p = D.byId(id);
         const bi = p.bone && ["chops", "rack", "kabsa", "mandi", "osso", "whole", "stew"].indexOf(prep) > -1;
-        const kg = up(per * (bi ? 1.3 : 1));
+        const raw = per * (bi ? AD.grams.grillBone / AD.grams.grill : 1);
         const o = { prep };
         if (a.marinade !== "none" && prep !== "steaks") o.marinade = a.marinade;
         if (a.skewer === "yes" && D.PREPS[prep].skew) o.skewer = true;
-        lines.push({ id, kg, opts: o, why: f.n + " · " + Math.round(kg * 1000 / a.people) + " " + G + L(" للشخص", " per person") + (bi ? L(" بالعظم", " bone-in") : "") });
+        lines.push({ id, raw, opts: o, f, bi });
       });
+      split(lines.map(l => l.raw)).forEach((kg, i) => {
+        const l = lines[i]; l.kg = kg;
+        l.why = l.f.n + " · " + Math.round(kg * 1000 / a.people) + " " + G + L(" للشخص", " per person") + (l.bi ? L(" بالعظم", " bone-in") : "");
+        delete l.raw; delete l.f; delete l.bi;
+      });
+      notes.push(L(AD.grams.grill + " جم للشخص بدون عظم، و" + AD.grams.grillBone + " جم بالعظم. ", AD.grams.grill + " g per person boneless, " + AD.grams.grillBone + " g bone-in. ") + byHalf());
       if (a.marinade !== "none" && lines.some(l => l.opts.prep === "steaks")) notes.push(L("الستيك تركته بدون تتبيلة، يكفيه ملح خشن على الجمر.", "I left the steak unmarinated, coarse salt over the coals is all it needs."));
       const kg = meatKg(lines), skewKg = r2(lines.filter(l => D.PREPS[l.opts.prep].skew).reduce((t, l) => t + l.kg, 0));
       (a.tools || []).forEach(t => {
@@ -203,21 +219,22 @@ window.NUDJ_ADVISOR = (function () {
       title = L("ذبيحة " + aName(a.cAnimal), aName(a.cAnimal) + " carcass") + " · " + people(a.people);
     } else if (a.occ === "steak") {
       const kg = AD.grams.steak * a.people / 1000;
-      const ids = a.steakCut === "mix" ? ["beef-ribeye", "beef-tenderloin"] : [a.steakCut];
-      ids.forEach(id => lines.push({ id, kg: up(kg / ids.length), opts: { prep: "steaks", marinade: a.sMarinade !== "none" ? a.sMarinade : undefined }, why: L("قطعة 2.5 سم ≈ " + AD.grams.steak + " جم للشخص", "2.5 cm cut ≈ " + AD.grams.steak + " g per person") }));
+      const ids = a.steakCut === "mix" ? mixSteaks() : [a.steakCut];
+      const kgs = split(ids.map(() => kg / ids.length));
+      ids.forEach((id, i) => lines.push({ id, kg: kgs[i], opts: { prep: "steaks", marinade: a.sMarinade !== "none" ? a.sMarinade : undefined }, why: L("قطعة 2.5 سم ≈ " + AD.grams.steak + " جم للشخص", "2.5 cm cut ≈ " + AD.grams.steak + " g per person") }));
       if (a.where === "coal") { const k = meatKg(lines); lines.push(tool("charcoal", Math.ceil(k / AD.charcoalKgPerBag), L("كيس يكفي " + AD.charcoalKgPerBag + " كجم", "1 bag covers " + AD.charcoalKgPerBag + " kg"))); lines.push(tool("starters", 1, L("للإشعال", "To light it"))); }
       title = L("عشاء ستيك · ", "Steak dinner · ") + people(a.people);
     } else if (a.occ === "weekly") {
       const days = +a.days, total = a.people * days * AD.grams.dailyDay / 1000;
-      const items = a.items.map(k => AD.weekly.find(w => w.k === k)), per = total / items.length;
+      const items = a.items.map(k => AD.weekly.find(w => w.k === k)), kgs = split(items.map(() => total / items.length));
       const mixOrder = ["lamb", "beef", "veal", "camel", "goat", "buffalo"].filter(aOn);
       items.forEach((w, i) => {
         let ak = a.wAnimal === "mix" ? mixOrder[i % mixOrder.length] : a.wAnimal;
         if (!w.pick[ak]) ak = Object.keys(w.pick).filter(aOn)[0] || Object.keys(w.pick)[0];
         const p = D.byId(w.pick[ak]);
-        lines.push({ id: p.id, kg: up(per), opts: { prep: p.preps.indexOf(w.prep) > -1 ? w.prep : p.prepDef, vacuum: a.vacuum === "yes" }, why: w.n });
+        lines.push({ id: p.id, kg: kgs[i], opts: { prep: p.preps.indexOf(w.prep) > -1 ? w.prep : p.prepDef, vacuum: a.vacuum === "yes" }, why: w.n });
       });
-      notes.push(L("حسبتها على " + AD.grams.dailyDay + " جم للشخص في يوم الطبخ.", "Based on " + AD.grams.dailyDay + " g per person per cooking day."));
+      notes.push(L("حسبتها على " + AD.grams.dailyDay + " جم للشخص في يوم الطبخ. ", "Based on " + AD.grams.dailyDay + " g per person per cooking day. ") + byHalf());
       title = L("طبخ الأسبوع · ", "Weekly cooking · ") + people(a.people) + " · " + days + L(" أيام", " days");
     } else if (a.occ === "cut") {
       const p = D.byId(a.qCut), kg = +a.cKg, o = { prep: a.cPrep };
@@ -313,7 +330,7 @@ window.NUDJ_ADVISOR = (function () {
       said();
       const s = compute();
       if (s.notes.length) out.push(bot(s.notes.map(esc).join("<br>")));
-      out.push(bot(`<p>${L("هذي خطتك، عدّل أي وزن بـ − و + قبل ما تطلب:", "Here's your plan، adjust any weight with − and + before you order:")}</p>${sectionReceipt(s, true)}`, "is-result"));
+      out.push(bot(`<p>${L("هذي خطتك، عدّل أي وزن بـ − و + قبل ما تطلب:", "Here's your plan. Adjust any weight with − and + before you order:")}</p>${sectionReceipt(s, true)}`, "is-result"));
       if (st.sections.length) {
         const all = st.sections.concat([s]), t = all.reduce((x, y) => x + total(y.lines), 0);
         out.push(bot(L(`الخطة كاملة: <b>${all.length} مناسبات</b> بقيمة <b class="num">${U.money2(t)} ${CUR}</b>.`, `The full plan: <b>${all.length} occasions</b> totalling <b class="num">${U.money2(t)} ${CUR}</b>.`)));
@@ -326,7 +343,7 @@ window.NUDJ_ADVISOR = (function () {
     /* مختصر: اختر اللحم (كل المواشي المفتوحة) ثم المناسبة، والجزار يكمل بدون ما يسأل عن اللحم مرة ثانية */
     const meat = ["lamb", "camel", "beef", "veal", "goat", "buffalo"].filter(aOn), list = opts("occ"), ask = list.find(o => o.k === "ask");
     if (needMeat()) return `<div class="occ-pick"><div class="occ-meat occ-meat--big" role="group" aria-label="${L("اللحم", "Meat")}">${meat.map(k => `<button type="button" class="occ-meat__b" data-meat="${k}">${U.herdArt(k, "occ-meat__art")}<b>${esc(aName(k))}</b></button>`).join("")}</div>
-      <button type="button" class="occ-ask" data-meat-skip>${L("مو متأكد؟ اختر المناسبة أول", "Not sure? Pick the occasion first")}</button></div>`;
+      <button type="button" class="occ-ask" data-meat-skip>${L("ساعدني أختار نوع اللحم", "Help me choose the meat")}</button></div>`;
     const chosen = st.hints.animal ? `<div class="occ-chosen">${U.herdArt(st.hints.animal, "occ-meat__art")}<b>${esc(aName(st.hints.animal))}</b><button type="button" class="link" data-meat-change>${L("غيّر", "Change")}</button></div>` : "";
     return `<div class="occ-pick">${chosen}<div class="occ-meat" hidden role="radiogroup" aria-label="${L("اللحم", "Meat")}">${meat.map(k => `<button type="button" class="occ-meat__b${st.hints.animal === k ? " on" : ""}" data-meat="${k}" role="radio" aria-checked="${st.hints.animal === k}">${U.herdArt(k, "occ-meat__art")}<b>${esc(aName(k))}</b></button>`).join("")}</div>
       <div class="occ-list">${list.filter(o => o.k !== "ask").map(o => `<button type="button" class="occ-row" data-occ="${o.k}">${o.img ? U.slot(o.img, "occ-row__img") : `<span class="occ-row__ic">${icon(o.ic, "", 1.6)}</span>`}<b>${o.n}</b></button>`).join("")}</div>

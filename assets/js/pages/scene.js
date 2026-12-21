@@ -20,7 +20,9 @@
 
   const animals = D.activeAnimals().filter(a => D.cutsOf(a.k).some(p => p.sold !== "piece"));
   if (!animals.length) return;
-  const st = { a: animals[0].k, room: "wall", p: null, o: {}, busy: false, idleN: 0 };
+  /* آخر ماشية اختارها العميل تبقى لما يرجع من صفحة القطعة */
+  let last = ""; try { last = sessionStorage.getItem("nudj_scene_a") || ""; } catch (e) { }
+  const st = { a: animals.some(a => a.k === last) ? last : animals[0].k, room: "wall", p: null, o: {}, busy: false, idleN: 0 };
 
   /* ---------------- الكلام: من لوحة التحكم ← «الملحمة والشخصيات» (D.SCENE) ---------------- */
   const SC = D.SCENE || {};
@@ -49,8 +51,8 @@
     <div><span class="kicker"><b>●</b> ${esc(SC.kicker || "")}</span>
       <h2>${esc(SC.title || "")}</h2></div>
     <div class="sc-head__r">
-      <div class="chips-row chips-row--sm sc-animals" role="radiogroup" aria-label="${L("الماشية", "Animal")}">${animals.map((a, i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-sc-a="${a.k}">${esc(a.n)}</button>`).join("")}</div>
-      ${SC.browse ? `<a class="seeall" href="${document.getElementById("grid") ? "#grid" : R + "shop.html#grid"}">${esc(SC.browse)}</a>` : ""}
+      <div class="chips-row chips-row--sm sc-animals" role="radiogroup" aria-label="${L("الماشية", "Animal")}">${animals.map((a, i) => `<button type="button" role="radio" aria-checked="${a.k === st.a}" data-sc-a="${a.k}">${esc(a.n)}</button>`).join("")}</div>
+      ${SC.browse ? `<a class="seeall" href="${document.getElementById("grid") ? "#grid" : "shop.html#grid"}">${esc(SC.browse)}</a>` : ""}
     </div>
   </div>
   <div class="sc-stage tone-dark" data-room="wall">
@@ -64,11 +66,11 @@
           <div class="sc-case__base"><span aria-hidden="true">${L("ثلاجة العرض", "Display fridge")} · <bdi dir="ltr">2°C</bdi></span><button type="button" class="sc-case__btn" data-fridge data-fridge-lbl>${L("افتح", "Open")}</button></div>
         </div>
       </section>
-      <section class="sc-room sc-room--block" aria-label="${L("خشبة التقطيع", "The cutting block")}" data-block></section>
+      <section class="sc-room sc-room--block" aria-label="${L("طاولة التقطيع", "The cutting table")}" data-block></section>
     </div>
     <div class="sc-host">
       <div class="sc-bub" role="status" aria-live="polite"><p data-say></p><div class="sc-bub__act" data-act></div></div>
-      <div class="sc-cast">${cast("butcher", true)}${cast("chef", false)}</div>
+      <div class="sc-cast">${cast("butcher", true)}${cast("butcher-work", false)}</div>
     </div>
   </div>`;
 
@@ -165,6 +167,8 @@
         <span class="sc-order__code num">${esc(p.code || "")}</span>
         <h3>${esc(p.name)}</h3>
         <p class="sc-order__p num">${esc(price(p))}</p>
+        <p class="sc-order__i">${esc(p.info || p.short || "")}</p>
+        <a class="sc-order__more" href="${U.url.product(p.id)}">${L("كل المعلومات وطريقة الطبخ", "Full details and recipes")} ${U.icon("chevL", "", 2.2)}</a>
         ${opts}
         <div class="sc-total"><span>${L("الإجمالي", "Total")}</span><b class="num" data-total></b></div>
         <div class="sc-btns">
@@ -234,7 +238,7 @@
     setTimeout(() => {
       renderBlock();
       st.room = "block"; stage.dataset.room = "block"; fit();
-      speaker("chef"); fridge(false);
+      speaker("butcher-work"); fridge(false);
       setTimeout(() => { say(fill(rnd(LINES.butcherHi), { name: p.name })); st.busy = false; poke(); }, reduce ? 0 : 520);
       if (el) el.classList.remove("is-taken");
       scrollStage();
@@ -260,8 +264,8 @@
       const key = S.cart.add(p.id, { kg: l.kg, qty: l.qty, opts: l.opts, src: "scene" });
       if (!key) { st.busy = false; b.classList.remove("is-chopping", "is-wrapped"); A && A.toast(L("نفدت كمية ", "Sold out: ") + p.name, { icon: "info" }); return; }
       A && A.bump && A.bump();
-      A && A.toast(L("أُضيف ", "Added ") + p.name + (p.sold === "kg" ? " · " + U.kgTxt(l.kg) : ""), { icon: "cart", action: { label: L("السلة", "Cart"), href: R + "cart.html" } });
-      say(rnd(LINES.done), `<button type="button" class="sc-mini" data-sc-back>${L("أختار قطعة ثانية", "Pick another cut")}</button><a class="sc-mini sc-mini--line" href="${R}cart.html">${L("روح للسلة", "Go to cart")}</a>`);
+      A && A.toast(L("أُضيف ", "Added ") + p.name + (p.sold === "kg" ? " · " + U.kgTxt(l.kg) : ""), { icon: "cart", action: { label: L("السلة", "Cart"), href: "cart.html" } });
+      say(rnd(LINES.done), `<button type="button" class="sc-mini" data-sc-back>${L("أختار قطعة ثانية", "Pick another cut")}</button><a class="sc-mini sc-mini--line" href="cart.html">${L("روح للسلة", "Go to cart")}</a>`);
       const btn = $("[data-chop]"); if (btn) { btn.disabled = true; btn.textContent = L("أُضيفت للسلة ✓", "Added to cart ✓"); }
       st.busy = false;
     }, reduce ? 200 : 1700);
@@ -282,7 +286,7 @@
     const t = e.target;
     const a = t.closest("[data-sc-a]");
     if (a) {
-      st.a = a.dataset.scA; $$("[data-sc-a]").forEach(x => x.setAttribute("aria-checked", x === a ? "true" : "false"));
+      st.a = a.dataset.scA; try { sessionStorage.setItem("nudj_scene_a", st.a); } catch (z) { } $$("[data-sc-a]").forEach(x => x.setAttribute("aria-checked", x === a ? "true" : "false"));
       if (st.room !== "wall") back(); restock(renderWall);
       say(fill(rnd(LINES.animal), { n: EN ? a.textContent.toLowerCase() : a.textContent })); poke(); return;
     }

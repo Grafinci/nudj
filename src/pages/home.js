@@ -79,7 +79,7 @@ module.exports = function (ctx) {
     <div class="hero__copy">
       <h1 class="hero__t" id="heroT">${esc(T.hero.title)}<em>${esc(T.hero.em)}</em></h1>
       <p class="hero__s">${tpl(T.hero.sub)}</p>
-      <div class="hero__cta"><a class="btn btn--ember btn--lg" href="advisor.html" data-advisor="open">${U.mark("btn__mark")}${esc(T.hero.cta1)}</a><a class="btn btn--line btn--lg" href="shop.html#scene">${esc(T.hero.cta2)}</a></div>
+      <div class="hero__cta"><a class="btn btn--ember btn--lg" href="advisor.html" data-advisor="open">${U.mark("btn__mark")}${esc(T.hero.cta1)}</a><a class="btn btn--line btn--lg" href="#scene">${esc(T.hero.cta2)}</a></div>
     </div>
     <div class="hero__pic">${U.slot("home-hero", "hero__img", "", { eager: true })}</div>
   </div>
@@ -93,7 +93,7 @@ module.exports = function (ctx) {
         `<img class="feat__herd" src="${R}assets/img/herd/lamb.png" alt="" decoding="async" loading="lazy"><span class="feat__pin" style="--x:30%;--y:38%">1</span><span class="feat__pin" style="--x:56%;--y:30%">2</span><span class="feat__pin" style="--x:72%;--y:52%">3</span>`,
         `<span class="feat__cuts">${["kabsa", "cubes", "slices", "steaks", "mince", "kebab"].filter(k => D.PREPS[k]).map((k, j) => `<i style="--j:${j}">${esc(D.PREPS[k].n)}</i>`).join("")}</span><span class="feat__free">${L("0 ر.س", "SAR 0")}</span>`
       ];
-      const href = ["advisor.html", "shop.html#scene", "cuts.html", "shop.html"];
+      const href = ["advisor.html", "#scene", "cuts.html", "shop.html"];
       return `<section class="section wrap feat" aria-labelledby="featH">
   <div class="sec-head">${U.kicker(num(n), esc(F.kicker))}<h2 id="featH">${esc(F.title)}</h2><p>${tpl(F.sub)}</p></div>
   <div class="feat__grid">${it.map((x, i) => `<a class="feat__i feat__i--${i + 1}" href="${href[i]}"${i === 0 ? ' data-advisor="open"' : ""}>
@@ -101,13 +101,17 @@ module.exports = function (ctx) {
     <span class="feat__b"><b class="num">${num(i + 1)}</b><strong>${esc(x.t)}</strong><small>${esc(x.d)}</small><span class="feat__go">${esc(x.go)} ${icon("chevL", "", 2.2)}</span></span></a>`).join("")}</div>
 </section>`;
     },
-    marquee: () => `<div class="marquee" aria-hidden="true"><div class="marquee__track">${Array(2).fill(D.ANIMALS.map(a => `<span>${esc(a.n)}</span><i>${esc(U.altName(a))}</i>`).join("")).join("")}</div></div>`,
+    marquee: () => `<div class="marquee" aria-hidden="true"><div class="marquee__track">${Array(2).fill(D.shown().map(a => `<span>${esc(a.n)}</span><i>${esc(U.altName(a))}</i>`).join("")).join("")}</div></div>`,
     herd: n => `<section class="section wrap" aria-labelledby="herdH">
   <div class="sec-head">${U.kicker(num(n), esc(T.herd.kicker))}<h2 id="herdH">${esc(T.herd.title)}</h2><p>${tpl(T.herd.sub)}</p><a class="seeall" href="cuts.html">${esc(T.herd.link)} ${icon("chevL")}</a></div>
-  <div class="herd-rail">${D.ANIMALS.map((a, i) => U.herdCard(a, i)).join("")}</div>
+  <div class="herd-rail">${D.shown().map((a, i) => U.herdCard(a, i)).join("")}</div>
 </section>`,
+    creed: () => D.COPY.creed ? `<section class="section wrap creed" aria-labelledby="crH"><span class="creed__w">${U.mark()}</span><div><p class="kicker"><b>●</b> ${esc(D.COPY.creed.kicker)}</p><h2 id="crH">${esc(D.COPY.creed.title)}</h2><p>${esc(D.COPY.creed.sub)}</p></div><div class="creed__n"><b>${esc(D.COPY.creed.name)}</b><p>${esc(D.COPY.creed.nameSub)}</p></div></section>` : "",
     /* جولة الملحمة (الثلاجة والجزار)، نفس جولة صفحة المتجر */
-    scene: () => `<div class="section wrap home-scene"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${esc(T.hero.title + " " + T.hero.em)}</h1><section class="scene" id="scene" aria-label="${L("جولة في الملحمة", "Inside the butcher shop")}"></section></div>`,
+    scene: () => `<div class="section wrap home-scene">
+  <div class="start"><div class="start__t"><h1>${esc(T.start.title)}</h1><p>${tpl(T.start.sub)}</p></div>
+    <div class="start__cta"><a class="btn btn--ember btn--lg" href="advisor.html">${U.mark("btn__mark")}${esc(T.start.cta1)}</a><a class="btn btn--line btn--lg" href="shop.html">${icon("shop")}${esc(T.start.cta2)}</a></div></div>
+  <section class="scene" id="scene" aria-label="${L("جولة في الملحمة", "Inside the butcher shop")}"></section></div>`,
     occasions: n => `<section class="section wrap" aria-labelledby="occH">
   <div class="sec-head">${U.kicker(num(n), esc(T.occasions.kicker))}<h2 id="occH">${esc(T.occasions.title)}</h2><p>${tpl(T.occasions.sub)}</p></div>
   <div class="bento">${D.ADVISOR.occasions.filter(o => o.on !== false).map((o, i) => `<button type="button" class="bento__i bento__i--${i + 1}${o.img ? "" : " bento__i--plain"}" data-advisor="${o.k}">
@@ -172,7 +176,7 @@ module.exports = function (ctx) {
     name: "home", file: "index.html", tab: "home", nav: "home", mode: "root", appTitle: "", scripts: ["home", "scene"],
     preload: D.HOME.some(x => x.k === "hero" && x.on !== false) ? D.IMAGES["home-hero"] || "" : "",
     title: T.seoTitle, desc: T.seoDesc,
-    jsonld: [{ "@context": "https://schema.org", "@type": "Store", name: L("توّه", "Tawwah"), url: C.base + (EN ? "en/" : ""), inLanguage: EN ? "en" : "ar", image: C.base + String(D.IMAGES["og-share"] || "").replace(/^(\.\.\/)+/, ""), priceRange: "SAR", currenciesAccepted: "SAR", description: T.seoDesc }],
+    jsonld: [{ "@context": "https://schema.org", "@type": "Store", name: L("توّه", "Tawwah"), url: C.base + (EN ? "en/" : ""), inLanguage: EN ? "en" : "ar", image: C.base + String(D.IMAGES["og-share"] || "").replace(/^(\.\.\/)+/, ""), priceRange: "SAR", currenciesAccepted: "SAR", description: T.seoDesc, sameAs: U.socials().map(x => x.url) }],
     main
   }];
 };

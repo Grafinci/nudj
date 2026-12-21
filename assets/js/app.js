@@ -63,6 +63,7 @@
     if (o.foot) { const f = $(".sheet__foot", sh); if (typeof o.foot === "string") f.innerHTML = o.foot; else f.appendChild(o.foot); }
     document.body.appendChild(back); document.body.appendChild(sh);
     lockScroll();
+    const unfit = keyboardFit(sh);
     const prevFocus = document.activeElement;
     requestAnimationFrame(() => { back.classList.add("in"); sh.classList.add("in"); });
     const ctl = {
@@ -73,7 +74,7 @@
         sh.style.transform = "";
         const done = () => { sh.remove(); back.remove(); };
         sh.addEventListener("transitionend", done, { once: true }); setTimeout(done, 450);
-        unlockScroll();
+        unfit(); unlockScroll();
         const i = stack.indexOf(ctl); if (i > -1) stack.splice(i, 1);
         if (prevFocus && prevFocus.focus) try { prevFocus.focus({ preventScroll: true }); } catch (e) { }
         if (o.onClose) o.onClose(result);
@@ -107,6 +108,32 @@
     setTimeout(() => { const f = $("[autofocus]", sh) || $(".sheet__x", sh); if (f) try { f.focus({ preventScroll: true }); } catch (e) { } }, 60);
     return ctl;
   }
+  /* لوحة مفاتيح الجوال: نرفع الورقة فوقها عشان زر الحفظ يبقى ظاهر */
+  function keyboardFit(sh) {
+    const vv = window.visualViewport; if (!vv) return () => { };
+    const fit = () => {
+      const kb = window.innerWidth < 900 ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+      sh.style.bottom = kb > 80 ? kb + "px" : ""; sh.style.maxHeight = kb > 80 ? Math.round(vv.height - 12) + "px" : "";
+      document.documentElement.style.setProperty("--kb", (kb > 80 ? kb : 0) + "px");
+    };
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); fit();
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); document.documentElement.style.removeProperty("--kb"); };
+  }
+  /* أول لمسة على زر أسفل الشاشة ولوحة المفاتيح مفتوحة: الجوال يقفل اللوحة ويضيّع الضغطة، فنكمّلها نحن */
+  let tap = null;
+  document.addEventListener("touchstart", e => {
+    const b = e.target.closest && e.target.closest(".sheet__foot .btn, .action-bar .btn"), t = e.touches[0];
+    tap = b && e.touches.length === 1 ? { b, x: t.clientX, y: t.clientY } : null;
+  }, { passive: true, capture: true });
+  document.addEventListener("touchend", e => {
+    const t = tap, p = e.changedTouches[0]; if (!t) return;
+    if (Math.hypot(p.clientX - t.x, p.clientY - t.y) > 14) { tap = null; return; }
+    setTimeout(() => { if (tap === t) tap = null; if (!t.done && t.b.isConnected && !t.b.disabled) t.b.click(); }, 420);
+  }, { passive: true, capture: true });
+  document.addEventListener("click", e => {
+    if (!tap || !e.isTrusted) return;
+    if (tap.b.contains(e.target)) tap.done = true; else { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && stack.length) stack[stack.length - 1].close(); });
 
   /* ورقة تأكيد بنمط iOS */
@@ -271,6 +298,25 @@
     form.update = update; form.setKg = kg => setKg(form, p, kg);
   }
 
+  /* «زوّد طلبك»: أقرب مكسب للعميل (هدية التجربة أو التوصيل المجاني) مع قطع جاهزة للإضافة بنص كيلو */
+  function boostHTML() {
+    const ls = S.cart.get(); if (!ls.length) return "";
+    const t = S.cart.totals(ls), g = S.gift.state(ls), msg = [];
+    if (g && !g.ok && g.near) msg.push(L(`زوّد <b class="num">${U.kgTxt(g.left)}</b> وتاخذ هدية تجربة`, `Add <b class="num">${U.kgTxt(g.left)}</b> and get a free sample`));
+    if (t.delivery) msg.push(L(`زوّد <b class="num">${U.money(t.toFree)} ${C.currency}</b> ويصير توصيلك مجاني`, `Add <b class="num">${C.currency} ${U.money(t.toFree)}</b> for free delivery`));
+    if (!msg.length) return "";
+    const has = ls.map(l => l.id), an = D.shown().map(a => a.k);
+    const items = D.PRODUCTS.filter(p => p.sold === "kg" && an.indexOf(p.animal) > -1 && has.indexOf(p.id) < 0 && !p.hidden && !D.soldOut(p) && !D.locked(p) && (p.min || .5) <= .5)
+      .sort((a, b) => (b.uses.indexOf("mince") > -1) - (a.uses.indexOf("mince") > -1) || a.price - b.price).slice(0, 3);
+    return `<section class="boost"><b class="boost__h">${L("زوّد طلبك واكسب", "Add a little, get more")}</b>${msg.map(m => `<p>${m}</p>`).join("")}
+      <div class="boost__l">${items.map(p => `<button type="button" data-boost="${p.id}">${U.productImg(p, "boost__img")}<span><b>${U.esc(p.name)}</b><small>${U.kgTxt(.5)} · <span class="num">${U.money(p.price / 2)} ${C.currency}</span></small></span>${U.icon("plus", "", 2.4)}</button>`).join("")}</div></section>`;
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-boost]"); if (!b) return;
+    const p = D.byId(b.dataset.boost); if (!p) return;
+    if (S.cart.add(p.id, { kg: .5, opts: { prep: p.prepDef, marinade: "none" }, src: "boost" })) { bump(); toast(L("أُضيف ", "Added ") + p.name + " · " + U.kgTxt(.5), { icon: "cart" }); }
+  });
+
   /* الإضافة السريعة من البطاقات: الإضافات مباشرة، واللحم بورقة الميزان */
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-quick]"); if (!b) return;
@@ -371,6 +417,32 @@
     location.href = to + location.search + location.hash;
   });
 
+  /* لغات غير العربي والإنجليزي: ترجمة قوقل الآلية داخل نفس الصفحة، فالسلة تبقى كما هي.
+     سكربت قوقل ما يتحمّل إلا لو العميل اختار لغة */
+  const LANGS = [["hi", "हिन्दी"], ["ur", "اردو"], ["bn", "বাংলা"], ["tl", "Filipino"], ["id", "Bahasa Indonesia"], ["ne", "नेपाली"], ["tr", "Türkçe"], ["fr", "Français"], ["es", "Español"], ["zh-CN", "中文"]];
+  const TRK = "nudj_tr";
+  const trGet = () => { try { return localStorage.getItem(TRK) || ""; } catch (e) { return ""; } };
+  function trCookie(v) {
+    const host = location.hostname, ex = v ? "" : ";expires=Thu, 01 Jan 1970 00:00:00 GMT";
+    ["", ";domain=" + host, ";domain=." + host].forEach(d => { document.cookie = "googtrans=" + v + ";path=/" + d + ex; });
+  }
+  function trLoad() {
+    const to = trGet(); if (!to || document.body.classList.contains("page-admin")) return;
+    trCookie("/" + (D.lang === "en" ? "en" : "ar") + "/" + to);
+    const box = document.createElement("div"); box.id = "gtr"; box.hidden = true; document.body.appendChild(box);
+    window.nudjTr = () => new window.google.translate.TranslateElement({ pageLanguage: D.lang === "en" ? "en" : "ar", autoDisplay: false }, "gtr");
+    const s = document.createElement("script"); s.src = "https://translate.google.com/translate_a/element.js?cb=nudjTr"; s.async = true; document.head.appendChild(s);
+  }
+  trLoad();
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-tr]");
+    if (t) { const v = t.dataset.tr; try { v ? localStorage.setItem(TRK, v) : localStorage.removeItem(TRK); } catch (x) { } if (!v) trCookie(""); location.reload(); return; }
+    if (e.target.closest("[data-lang-switch]")) { try { localStorage.removeItem(TRK); } catch (x) { } trCookie(""); return; }
+    if (!e.target.closest("[data-langs]")) return;
+    const cur = trGet();
+    openSheet({ title: L("لغات أخرى", "Other languages"), body: `<p class="sheet__text">${L("ترجمة آلية من قوقل، ممكن يكون فيها أخطاء بسيطة.", "Machine translation by Google, so expect small mistakes.")}</p><div class="langs notranslate" translate="no">${LANGS.map(x => `<button type="button" lang="${x[0]}" data-tr="${x[0]}" aria-pressed="${cur === x[0]}">${x[1]}</button>`).join("")}</div>${cur ? `<button type="button" class="btn btn--line btn--block" data-tr="">${L("ارجع للعربي", "Back to English")}</button>` : ""}` });
+  });
+
   /* المشاركة */
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-share]"); if (!b) return;
@@ -440,7 +512,7 @@
   /* طرق الدفع + حقول البطاقة (واجهة فقط، لا تُحفظ بيانات البطاقة أبداً) */
   function payMethods(box, o) {
     o = o || {};
-    const list = U.payments().filter(p => o.cod || !p.cod);
+    const list = U.payments().filter(p => !p.cod);
     const name = "pay" + Math.random().toString(36).slice(2, 6);
     box.innerHTML = `${C.demo ? `<p class="demo-banner">${U.icon("info")}${L("نسخة تجريبية: الدفع محاكاة ولا يُخصم أي مبلغ.", "Demo version: payment is simulated and nothing is charged.")}</p>` : ""}
       <div class="pay-list">${list.map((p, i) => `<label class="radio-card"><input type="radio" name="${name}" value="${p.k}"${i === 0 ? " checked" : ""}><span class="radio-card__b"><b>${U.esc(p.n)}</b><small>${U.esc(p.s)}</small></span>${U.payLogos(p)}</label>`).join("")}</div>
@@ -478,7 +550,7 @@
     /* نوع العنوان يُحفظ بالعربي (ثابت) ويُعرض بلغة الصفحة */
     const labels = ["المنزل", "العمل", "أخرى"];
     const body = document.createElement("form");
-    body.noValidate = true;
+    body.noValidate = true; body.id = "addrForm";
     body.innerHTML = `
       <div class="seg seg--full" role="radiogroup" aria-label="${L("نوع العنوان", "Address type")}" style="margin-bottom:14px">${labels.map(l => `<button type="button" role="radio" data-l="${l}" aria-checked="${(a.label || "المنزل") === l}" class="${(a.label || "المنزل") === l ? "on" : ""}">${addrLabel(l)}</button>`).join("")}</div>
       <label class="field"><span class="field__l">${L("المدينة", "City")}</span><select class="select" name="city">${C.cities.map(c => `<option value="${U.esc(S.cityKey(c))}"${(a.city || S.city.get()) === S.cityKey(c) ? " selected" : ""}>${c}</option>`).join("")}</select></label>
@@ -491,15 +563,17 @@
       <label class="field"><span class="field__l">${L("ملاحظات للمندوب", "Notes for the driver")} <small>${L("(اختياري)", "(optional)")}</small></span><input class="input" name="notes" value="${U.esc(a.notes || "")}" placeholder="${L("أقرب معلم، رقم الشقة…", "Nearest landmark, flat number…")}"></label>
       <label class="check"><input type="checkbox" name="isDefault"${a.isDefault || !S.addr.list().length ? " checked" : ""}><span>${L("اجعله العنوان الافتراضي", "Make this my default address")}</span></label>`;
     const foot = document.createElement("div");
-    foot.innerHTML = `<button class="btn btn--brand btn--block btn--lg" type="button" data-save>${L("حفظ العنوان", "Save address")}</button>`;
+    foot.innerHTML = `<button class="btn btn--brand btn--block btn--lg" type="submit" form="addrForm" data-save>${L("حفظ العنوان", "Save address")}</button>`;
     const sh = openSheet({ title: a.id ? L("تعديل العنوان", "Edit address") : L("عنوان جديد", "New address"), body, foot });
     let label = a.label || "المنزل";
     $(".seg", body).addEventListener("click", e => { const b = e.target.closest("button[data-l]"); if (!b) return; label = b.dataset.l; $$(".seg button", body).forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); }); });
-    $("[data-save]", foot).addEventListener("click", () => {
+    body.addEventListener("input", e => { const el = e.target; if (el.classList.contains("is-err")) { el.classList.remove("is-err"); const m = el.parentNode.querySelector(".field__e"); if (m) m.remove(); } });
+    body.addEventListener("submit", e => {
+      e.preventDefault();
       const f = new FormData(body);
       let bad = null;
-      ["district", "street", "building"].forEach(n => { const el = body.elements[n]; const ok = String(el.value).trim().length > 0; el.classList.toggle("is-err", !ok); if (!ok && !bad) bad = el; });
-      if (bad) { bad.focus(); toast(L("أكمل الحقول المطلوبة", "Please fill in the required fields"), { icon: "info" }); return; }
+      ["district", "street", "building"].forEach(n => { const el = body.elements[n]; const ok = String(el.value).trim().length > 0; el.classList.toggle("is-err", !ok); const m = el.parentNode.querySelector(".field__e"); if (m) m.remove(); if (!ok) el.insertAdjacentHTML("afterend", `<small class="field__e">${L("هذا الحقل مطلوب", "This field is required")}</small>`); if (!ok && !bad) bad = el; });
+      if (bad) { bad.focus(); bad.scrollIntoView({ block: "center" }); toast(L("أكمل الحقول المطلوبة", "Please fill in the required fields"), { icon: "info" }); return; }
       const saved = S.addr.save({ id: a.id, label, city: f.get("city"), district: f.get("district").trim(), street: f.get("street").trim(), building: f.get("building").trim(),
         short: (f.get("short") || "").trim().toUpperCase(), notes: (f.get("notes") || "").trim(), isDefault: !!f.get("isDefault") });
       sh.close(true); toast(L("حُفظ العنوان", "Address saved"), { icon: "pin" });
@@ -535,5 +609,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 
   window.NUDJ_APP = { toast, openSheet, confirmSheet, bindBuyForm, requireLogin, refresh, paintHearts, lockScroll, unlockScroll, bump,
-    norm, slotPicker, payMethods, busy, addressSheet, addrLine, addrLabel, openAdvisor, L, $, $$ };
+    norm, boostHTML, slotPicker, payMethods, busy, addressSheet, addrLine, addrLabel, openAdvisor, L, $, $$ };
 })();

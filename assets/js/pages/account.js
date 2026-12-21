@@ -9,7 +9,7 @@
   const s = new URLSearchParams(location.search).get("s") || "";
   const cur = n => U.money(n) + " " + C.currency;
 
-  const SEC = { orders: { t: L("طلباتي", "My orders"), i: "receipt" }, plans: { t: L("خطط المستشار", "Advisor plans"), i: "chat" }, addresses: { t: L("العناوين", "Addresses"), i: "pin" }, profile: { t: L("الملف الشخصي", "Profile"), i: "user" } };
+  const SEC = { orders: { t: L("طلباتي", "My orders"), i: "receipt" }, wallet: { t: L("محفظتي", "My wallet"), i: "wallet" }, plans: { t: L("خطط المستشار", "Advisor plans"), i: "chat" }, addresses: { t: L("العناوين", "Addresses"), i: "pin" }, profile: { t: L("الملف الشخصي", "Profile"), i: "user" } };
   const STATUS = { cancelled: [L("ملغي", "Cancelled"), "cancelled"] };
   D.ORDER_STEPS.forEach(s => { STATUS[s.k] = [s.n, s.k === "done" ? "done" : "placed"]; });
 
@@ -32,7 +32,8 @@
     U.cell({ href: "terms.html", icon: "doc", title: L("الشروط والأحكام", "Terms & conditions") }),
     U.cell({ href: "privacy.html", icon: "doc", title: L("سياسة الخصوصية", "Privacy policy") }),
     U.cell({ attrs: "data-lang-switch", href: L("en/account.html", "../account.html"), icon: "chat", title: L("English", "العربية"), sub: L("تصفّح الموقع بالإنجليزي", "Browse the site in Arabic") })
-  ], L("توّه", "Tawwah"));
+    , U.cell({ button: true, attrs: "data-langs", icon: "globe", title: L("لغات أخرى", "Other languages"), sub: L("ترجمة آلية من قوقل", "Machine translation by Google") })
+  ], L("توّه", "Tawwah")) + U.socialRow("socials--c");
   const ordRow = o => { const st = STATUS[o.status] || STATUS.placed; const n = o.items.length;
     return `<a class="ord" href="order.html?id=${encodeURIComponent(o.id)}"><span class="ord__ic">${U.icon("receipt")}</span><span class="ord__b"><b class="num">${o.id}</b><small>${U.fmtDate(o.date)} · ${n} ${n === 1 ? L("سطر", "line") : L("أسطر", "lines")}</small></span><span class="ord__s is-${st[1]}">${st[0]}</span><span class="ord__p num">${cur(o.totals.total)}</span>${U.icon("chevL", "cell__chev")}</a>`; };
 
@@ -50,6 +51,7 @@
         <a class="btn btn--ghost btn--sm" href="account.html?s=profile">${L("تعديل", "Edit")}</a></div>
       ${U.group([
         U.cell({ href: "account.html?s=orders", icon: "receipt", title: SEC.orders.t, detail: orders.length || "" }),
+        U.cell({ href: "account.html?s=wallet", icon: "wallet", title: SEC.wallet.t, detail: cur(S.wallet.balance().total) }),
         U.cell({ href: "account.html?s=plans", icon: "chat", title: SEC.plans.t, detail: plans.length || "" }),
         U.cell({ href: "wishlist.html", icon: "heart", title: L("المفضلة", "Wishlist"), detail: S.wish.list().length || "" })
       ])}
@@ -66,6 +68,18 @@
     const list = S.orders.list();
     if (!list.length) return U.empty("receipt", L("ما عندك طلبات للحين", "No orders yet"), L("أول طلب لك يظهر هنا مع فاتورته وحالته.", "Your first order will appear here with its receipt and status."), `<a class="btn btn--ember" href="advisor.html">${L("خطّط مع المستشار", "Plan with the advisor")}</a>`);
     return `<div class="rows">${list.map(ordRow).join("")}</div>`;
+  }
+  /* المحفظة: رصيد كل نوع لوحده، والهدايا في سجل منفصل لأنها مو رصيد */
+  function wallet() {
+    const b = S.wallet.balance(), led = S.wallet.ledger(), gifts = S.gift.log();
+    const T = { prepaid: L("رصيد مشحون", "Prepaid"), refund: L("مرتجعات", "Refunds"), promo: L("كاش باك وعروض", "Cashback & offers") };
+    return `<div class="wal"><div class="wal__top"><small>${L("رصيدك المتاح", "Available balance")}</small><b class="num">${cur(b.total)}</b>${b.pending ? `<span>${L("معلّق: ", "Pending: ")}<b class="num">${cur(b.pending)}</b></span>` : ""}
+        <p>${L("الشحن والدفع من المحفظة ينفتحون بعد تفعيل الدفع الإلكتروني.", "Top-up and paying from the wallet open once online payment is live.")}</p></div>
+      <div class="wal__k">${Object.keys(T).map(k => `<div><small>${T[k]}</small><b class="num">${cur(b[k])}</b></div>`).join("")}</div></div>
+      <h2 class="group__head">${L("حركات المحفظة", "Wallet activity")}</h2>
+      ${led.length ? `<div class="rows">${led.map(x => `<div class="ord"><span class="ord__ic">${U.icon("wallet")}</span><span class="ord__b"><b>${T[x.type] || U.esc(x.type)}</b><small>${U.fmtDate(x.date)} · ${U.esc(x.ref || x.id)}</small></span><span class="ord__p num">${cur(x.v)}</span></div>`).join("")}</div>` : `<p class="card muted">${L("ما فيه حركات للحين. أي شحن أو مرتجع أو كاش باك يظهر هنا برقمه وتاريخه.", "Nothing yet. Every top-up, refund and cashback will show here with its reference and date.")}</p>`}
+      <h2 class="group__head">${L("هدايا التجربة", "Free samples")}</h2>
+      ${gifts.length ? `<div class="rows">${gifts.map(g => `<a class="ord" href="order.html?id=${encodeURIComponent(g.order)}"><span class="ord__ic">${U.icon("gift")}</span><span class="ord__b"><b>${U.esc(S.gift.name(g))}</b><small>${U.fmtDate(g.date)} · ${g.grams} ${L("جم", "g")} · ${U.esc(g.order)}</small></span>${U.icon("chevL", "cell__chev")}</a>`).join("")}</div>` : `<p class="card muted">${L("العيّنات اللي تختارها مع طلباتك تنحفظ هنا.", "Samples you pick with your orders are kept here.")}</p>`}`;
   }
   function plans() {
     const list = S.plans.list();
@@ -106,7 +120,7 @@
     sidebar(u);
     if (!SEC[s]) return home(u);
     if (!u) { root.innerHTML = loginCard(L("سجّل دخولك لتشوف " + SEC[s].t + ".", "Sign in to see your " + SEC[s].t.replace(/^My /, "").toLowerCase() + ".")); return; }
-    root.innerHTML = ({ orders, plans, addresses, profile })[s](u);
+    root.innerHTML = ({ orders, wallet, plans, addresses, profile })[s](u);
   }
 
   root.addEventListener("click", async e => {

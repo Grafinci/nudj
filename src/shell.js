@@ -35,7 +35,7 @@ module.exports = function makeShell(ctx) {
 <html lang="${EN ? "en" : "ar"}" dir="${EN ? "ltr" : "rtl"}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>${esc(m.title)}</title>
 <meta name="description" content="${esc(m.desc)}">
 ${m.noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="canonical" href="${url(m.file)}">
@@ -75,13 +75,14 @@ ${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify
 
   const ticker = () => (T().ticker || []).length ? `<div class="util" role="note"><div class="util__track"><span>${T().ticker.map(t => `<i>${esc(tpl(t))}</i>`).join("")}</span></div></div>` : "";
 
-  const siteHeader = m => `<header class="site-header"><div class="wrap hdr">
+  const siteHeader = m => `<header class="site-header tone-dark"><div class="wrap hdr">
   <a class="hdr__logo" href="index.html" aria-label="${L("توّه، الرئيسية", "Tawwah, Home")}">${U.brand()}</a>
   <nav class="nav" aria-label="${L("التنقل الرئيسي", "Main navigation")}">${NAV().map(([k, h, t]) => `<a href="${h}"${m.nav === k ? ' class="is-on" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}
     <a href="advisor.html" class="nav__adv${m.nav === "advisor" ? " is-on" : ""}"${m.nav === "advisor" ? ' aria-current="page"' : ""}><i class="live"></i>${esc(T().nav.advisor)}</a></nav>
   <form class="hdr-search" role="search" data-search-form>${icon("search")}<input type="search" name="q" placeholder="${esc(T().nav.search)}" aria-label="${L("ابحث في المتجر", "Search the shop")}" autocomplete="off"></form>
   <div class="hdr-tools">
     ${langBtn(m, "tool tool--lang")}
+    <button type="button" class="tool" data-langs aria-label="${L("لغات أخرى", "Other languages")}">${icon("globe")}</button>
     <button type="button" class="tool tool--theme" data-theme-toggle aria-label="${L("الوضع الداكن / الفاتح", "Dark / light mode")}">${icon("moon", "ic-moon")}${icon("sun", "ic-sun")}</button>
     <a class="tool${m.tab === "account" ? " is-on" : ""}" href="account.html" aria-label="${L("حسابي", "My account")}">${icon("user")}</a>
     <a class="tool" href="wishlist.html" aria-label="${L("المفضلة", "Wishlist")}">${icon("heart")}</a>
@@ -97,12 +98,12 @@ ${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify
     if (t.indexOf("wish:") === 0) return `<button class="ab-btn" type="button" data-wish="${t.slice(5)}" aria-label="${L("أضف للمفضلة", "Add to wishlist")}" aria-pressed="false">${icon("heart")}</button>`;
     return "";
   };
-  const appBar = m => `<header class="app-bar">
+  const appBar = m => `<header class="app-bar tone-dark">${m.mode === "push" || m.chrome === false ? "" : `<span class="wall-w" aria-hidden="true"></span>`}
   <div class="ab-lead">${m.mode === "push"
       ? `<a class="ab-back" href="${m.back ? m.back[0] : "index.html"}" data-back aria-label="${L("رجوع إلى", "Back to")} ${esc(m.back ? m.back[1] : L("الرئيسية", "Home"))}">${icon("chevR", "", 2.4)}<span>${esc(m.back ? m.back[1] : L("رجوع", "Back"))}</span></a>`
       : `<a class="ab-brand" href="index.html" aria-label="${L("توّه، الرئيسية", "Tawwah, Home")}">${U.logo()}</a>`}</div>
   <div class="ab-title" aria-hidden="true">${esc(m.appTitle || "")}</div>
-  <div class="ab-trail">${m.mode === "push" || m.chrome === false ? "" : `<button type="button" class="ab-btn tool--theme" data-theme-toggle aria-label="${L("الوضع الداكن / الفاتح", "Dark / light mode")}">${icon("moon", "ic-moon")}${icon("sun", "ic-sun")}</button>` + langBtn(m, "ab-btn ab-lang")}${(m.trail || []).map(trailBtn).join("")}</div>
+  <div class="ab-trail">${m.mode === "push" || m.chrome === false ? "" : `<button type="button" class="ab-btn tool--theme" data-theme-toggle aria-label="${L("الوضع الداكن / الفاتح", "Dark / light mode")}">${icon("moon", "ic-moon")}${icon("sun", "ic-sun")}</button>` + langBtn(m, "ab-btn ab-lang")}${m.name === "home" ? `<button type="button" class="ab-btn" data-langs aria-label="${L("لغات أخرى", "Other languages")}">${icon("globe")}</button>` : ""}${(m.trail || []).map(trailBtn).join("")}</div>
 </header>`;
 
   const tabbar = m => `<nav class="tabbar" aria-label="${L("التبويبات", "Tabs")}">${TABS.map(([k, h, ic, t]) => k === "advisor"
@@ -111,13 +112,12 @@ ${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify
 
   const footer = m => `<footer class="site-footer"><div class="wrap">
   <div class="ftr">
-    <div class="ftr__brand"><a href="index.html" class="ftr__logo" aria-label="${L("توّه، الرئيسية", "Tawwah, Home")}">${U.brand()}</a><p>${tpl(T().footer.about)}</p>
-      <div class="ftr__meta"><span>${L("السجل التجاري", "CR no.")} <b>${esc(C.contact.cr)}</b></span><span>${L("الرقم الضريبي", "VAT no.")} <b>${esc(C.contact.vatNo)}</b></span><span>${L("للطلبات", "Orders")} <b>${esc(C.contact.phone)}</b></span></div></div>
-    <div><h3>${esc(T().nav.herd)}</h3><ul>${D.ANIMALS.map(a => a.soon ? `<li><span class="ftr-soon">${esc(a.n)} <small>${L("قريباً", "soon")}</small></span></li>` : `<li><a href="${a.k}.html">${esc(a.n)}</a></li>`).join("")}</ul></div>
+    <div class="ftr__brand"><a href="index.html" class="ftr__logo" aria-label="${L("توّه، الرئيسية", "Tawwah, Home")}">${U.brand()}</a>${T().creed ? `<p class="creed-l">${esc(T().creed.line)}</p>` : ""}<p>${tpl(T().footer.about)}</p>
+      <div class="ftr__meta">${[[L("السجل التجاري", "CR no."), C.contact.cr], [L("الرقم الضريبي", "VAT no."), C.contact.vatNo], [L("للطلبات", "Orders"), C.contact.phone]].filter(x => U.filled(x[1])).map(x => `<span>${x[0]} <b><bdi dir="ltr">${esc(x[1])}</bdi></b></span>`).join("")}</div>${U.socialRow()}</div>
+    <div><h3>${esc(T().nav.herd)}</h3><ul>${D.shown().map(a => a.soon ? `<li><span class="ftr-soon">${esc(a.n)} <small>${L("قريباً", "soon")}</small></span></li>` : `<li><a href="${a.k}.html">${esc(a.n)}</a></li>`).join("")}</ul></div>
     <div><h3>${L("تسوّق", "Shop")}</h3><ul><li><a href="shop.html">${L("كل القطعيات", "All cuts")}</a></li><li><a href="shop.html?a=carcass">${esc(T().nav.carcass)}</a></li><li><a href="shop.html?a=extra">${esc(T().nav.extras)}</a></li><li><a href="advisor.html">${L("مستشار توّه", "Tawwah Advisor")}</a></li><li><a href="cuts.html">${L("خريطة القطعيات", "Cuts map")}</a></li></ul></div>
     <div><h3>${L("المساعدة", "Help")}</h3><ul><li><a href="help.html">${L("الأسئلة الشائعة", "FAQ")}</a></li><li><a href="help.html#delivery">${L("التوصيل", "Delivery")}</a></li><li><a href="account.html?s=orders">${L("تتبّع طلبك", "Track your order")}</a></li><li><a href="contact.html">${L("تواصل معنا", "Contact us")}</a></li><li><a href="about.html">${L("من نحن", "About us")}</a></li>
-      <li><a href="${langHref(m)}" data-lang-switch hreflang="${EN ? "ar" : "en"}">${EN ? "العربية" : "English"}</a></li>
-      <li><a href="${R}admin.html" class="ftr__admin" rel="nofollow">${icon("grid")}${L("لوحة التحكم", "Dashboard")}</a></li></ul></div>
+      <li><a href="${langHref(m)}" data-lang-switch hreflang="${EN ? "ar" : "en"}">${EN ? "العربية" : "English"}</a></li></ul></div>
   </div>
   <div class="ftr__bottom"><span>${esc(T().footer.copyright)}</span><span><a href="terms.html">${L("الشروط", "Terms")}</a> · <a href="privacy.html">${L("الخصوصية", "Privacy")}</a></span>
     <span class="pays" aria-label="${L("طرق الدفع", "Payment methods")}">${U.payments().filter(p => (p.logos || []).length).map(p => U.payLogos(p)).join("")}</span></div>

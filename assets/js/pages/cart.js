@@ -30,6 +30,14 @@
     }).join("")}</div>`;
   }
 
+  /* هدية التجربة: قبل الوزن المطلوب نقول كم باقي، وبعده يختار عيّنة وحدة */
+  function giftHTML(ls) {
+    const g = S.gift.state(ls); if (!g || !(g.ok || g.near)) return "";
+    if (!g.ok) return `<div class="gift"><p>${U.icon("gift")}<span>${L(`باقي <b class="num">${U.kgTxt(g.left)}</b> على هدية تجربة`, `<b class="num">${U.kgTxt(g.left)}</b> away from a free sample`)}</span></p></div>`;
+    return `<div class="gift is-on"><p>${U.icon("gift")}<span><b>${L("لك هدية تجربة", "You get a free sample")}</b> ${L(g.grams + " جم، اختر وحدة:", g.grams + " g, pick one:")}</span></p>
+      <div class="gift__o" role="radiogroup" aria-label="${L("هدية التجربة", "Free sample")}">${g.items.map(x => `<button type="button" role="radio" aria-checked="${!!(g.pick && g.pick.k === x.k)}" data-gift="${U.esc(x.k)}">${U.esc(S.gift.name(x))}</button>`).join("")}</div></div>`;
+  }
+
   function render() {
     const ls = S.cart.get();
     const t = S.cart.totals(ls);
@@ -40,6 +48,7 @@
       if (bar) bar.hidden = true; document.body.classList.remove("has-actionbar"); return;
     }
     const lines = ls.map(l => { const x = U.lineForReceipt(l); x.tools = lineTools(l); return x; });
+    const gs = S.gift.state(ls); if (gs && gs.pick) lines.push(U.giftLine(gs.pick, gs.grams));
     const now = new Date();
     const rc = U.receipt({
       cls: "receipt--cart", kicker: L("فاتورة مبدئية", "Draft receipt"),
@@ -66,6 +75,8 @@
           <a class="btn btn--ember btn--lg btn--block" href="checkout.html">${L("إتمام الطلب", "Checkout")} ${U.icon("chevL", "", 2.2)}</a>
           <a class="btn btn--ghost btn--block" href="shop.html">${L("أكمل التسوق", "Continue shopping")}</a>
         </div>
+        ${A.boostHTML()}
+        ${giftHTML(ls)}
         ${tipsHTML(ls)}
       </aside>
     </div>`;
@@ -106,6 +117,7 @@
       const l = S.cart.get().find(x => x.key === key); S.cart.remove(key);
       A.toast(L("حُذف ", "Removed ") + D.byId(l.id).name, { icon: "trash" }); return;
     }
+    const gf = e.target.closest("[data-gift]"); if (gf) { S.gift.set(gf.dataset.gift); return; }
     const tip = e.target.closest("[data-tip]");
     if (tip && ADV) {
       const t = ADV.cartTips(S.cart.get())[+tip.dataset.tip]; if (!t) return;

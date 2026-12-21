@@ -30,6 +30,11 @@
     chevR: '<path d="m9 5 7 7-7 7"/>', chevL: '<path d="m15 5-7 7 7 7"/>', chevD: '<path d="m6 9 6 6 6-6"/>', chevU: '<path d="m6 15 6-6 6 6"/>',
     x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>', check: '<path d="M20 6 9 17l-5-5"/>',
     trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/>',
+    instagram: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>',
+    snapchat: '<path d="M12 3c-3 0-4.9 2.1-4.9 5v2.3c-.8.3-1.8-.1-2.3.5-.6.9 1 1.5 1.9 2-.5 2-1.900 3.400-3.700 3.900.2 1 1.500 1.200 2.600 1.400.3.600.2 1.200.7 1.400.8.200 1.800-.300 2.900.3.900.500 1.500 1.200 2.800 1.200s1.900-.7 2.800-1.200c1.100-.6 2.100-.1 2.900-.3.500-.2.400-.8.700-1.400 1.100-.2 2.400-.4 2.600-1.400-1.800-.5-3.200-1.900-3.700-3.900.9-.5 2.500-1.100 1.900-2-.5-.6-1.500-.2-2.300-.5V8c0-2.900-1.900-5-4.900-5Z"/>',
+    facebook: '<path d="M14.500 21v-7.500h2.800l.5-3.300h-3.300V8.100c0-1 .4-1.700 1.800-1.700h1.600V3.300c-.5-.1-1.400-.2-2.300-.2-2.700 0-4.300 1.600-4.300 4.500v2.600H8.300v3.300h3V21Z"/>',
+    tiktok: '<path d="M13.500 3v12.200a3.300 3.300 0 1 1-3.300-3.300M13.500 3c.3 2.700 2.100 4.600 5 4.900"/>',
+    xsocial: '<path d="M4 4l16 16M20 4L4 20"/>',
     share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
     filter: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
@@ -69,6 +74,9 @@
     chart: '<path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="13" width="3" height="4" rx="1"/>',
     percent: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 5.6l2.1 2.1M17.7 16.3l2.1 2.1M2.5 12h3M18.5 12h3M4.2 18.4l2.1-2.1M17.7 7.7l2.1-2.1"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.700 2.500 4 5.600 4 9s-1.300 6.500-4 9c-2.700-2.500-4-5.600-4-9s1.300-6.500 4-9z"/>',
+    gift: '<path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5C9 7.5 7 6.4 7 4.900a2 2 0 0 1 2-2c2 0 3 2.400 3 4.600zM12 7.5c3 0 5-1.100 5-2.600a2 2 0 0 0-2-2c-2 0-3 2.400-3 4.600z"/>',
+    wallet: '<path d="M4 7.500h14a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.500A2.500 2.500 0 0 1 3 17.500V6a2 2 0 0 1 2-2h11v3.500M16 13.800h4"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     download: '<path d="M12 4v11M7 11l5 5 5-5"/><path d="M5 20h14"/>',
     store: '<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12v8h13v-8M10 20v-5h4v5"/>',
@@ -81,6 +89,13 @@
   /* الأسهم الأفقية تنقلب في الصفحات الإنجليزية (CSS: [dir=ltr] .ic--dir) */
   const DIRIC = { chevL: 1, chevR: 1 };
   const icon = (n, cls, sw) => `<svg class="ic${DIRIC[n] ? " ic--dir" : ""}${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
+
+  /* بيانات المنشأة: النص بين [أقواس] يعني لسه ما وصلنا، فما يظهر للعميل */
+  const filled = v => !!v && !/^\s*\[/.test(v);
+  /* روابط السوشيال (من الإعدادات): اللي رابطه فاضي ما يظهر */
+  const SOCIAL = { instagram: ["انستقرام", "Instagram"], snapchat: ["سناب شات", "Snapchat"], facebook: ["فيسبوك", "Facebook"], tiktok: ["تيك توك", "TikTok"], x: ["إكس", "X"] };
+  const socials = () => { const s = D.CONFIG.social || {}; return Object.keys(SOCIAL).filter(k => /^https:\/\//.test(s[k] || "")).map(k => ({ k, n: L(SOCIAL[k][0], SOCIAL[k][1]), url: s[k] })); };
+  const socialRow = cls => { const a = socials(); return a.length ? `<div class="socials${cls ? " " + cls : ""}">${a.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener" aria-label="${esc(x.n)}">${icon(x.k === "x" ? "xsocial" : x.k)}</a>`).join("")}</div>` : ""; };
 
   /* ---------------- الهوية ----------------
      الشعار: «توّه» داخل دائرة السكين، والمواشي فوقها. طبقتان بقناع (assets/img/brand):
@@ -212,6 +227,7 @@
   ${o.save ? o.save : ""}
   ${o.code ? rule + `<div class="rc__code">${barcode(o.code)}<span class="num">${esc(o.code)}</span></div>` : ""}
   ${o.foot ? `<p class="rc__foot">${o.foot}</p>` : ""}
+  ${/compact/.test(o.cls || "") || !D.COPY.creed ? "" : `<p class="rc__creed">${esc(D.COPY.creed.line)}</p>`}
   ${o.stamp ? `<span class="rc__stamp">${o.stamp}</span>` : ""}
 </div>`;
   }
@@ -224,6 +240,8 @@
   ${l.tools || ""}
 </div>`;
   }
+  /* سطر الهدية في الفاتورة: بصفر، خارج الوزن والإجمالي */
+  const giftLine = (g, grams) => g ? { name: icon("gift") + esc(L("هدية تجربة: " + g.n, "Free sample: " + (g.en || g.n))), sub: L((grams || g.grams) + " جم، ما تنحسب في الوزن ولا الإجمالي", (grams || g.grams) + " g, not counted in the weight or total"), amount: 0 } : null;
   /* يحوّل سطر السلة/الطلب إلى سطر فاتورة */
   function lineForReceipt(l) {
     const p = D.byId(l.id); if (!p) return null;
@@ -335,7 +353,11 @@
       styles: D.STYLES.map(x => `<b>${x.n}:</b> ${x.d}`).join("<br>"),
       cutsCount: D.live().filter(p => p.sold === "kg").length, carcassCount: D.carcasses().length
     };
-    return String(str).replace(/\{(\w+)\}/g, (m, k) => V[k] != null ? V[k] : m);
+    /* بيانات ما وصلت بعد: يُحذف القوس اللي حولها، وأي نص بين [أقواس] ما يُطبع للعميل */
+    const gone = k => V[k] != null && !filled(V[k]) && typeof V[k] === "string" && /^\s*\[/.test(V[k]);
+    return String(str).replace(/\s*\([^()]*\{(\w+)\}[^()]*\)/g, (m, k) => gone(k) ? "" : m)
+      .replace(/\{(\w+)\}/g, (m, k) => gone(k) ? "" : V[k] != null ? V[k] : m)
+      .replace(/\s*\[[^\[\]<>{}"]{3,}\]\.?/g, "");
   }
   /* مساعدات القوالب (المتصفح والبناء معاً) */
   const h = {
@@ -355,6 +377,6 @@
   root.NUDJ_UI = {
     L, EN, R, altName, esc, money, money2, cur, kgTxt, icon, logo, brand, mark, url, img, slot, productImg, herdArt, sizeOf, perTxt, priceTag, animalName,
     savings, saveNote, tagCard, grid, productRow, spec, herdCard, herdMap, barcode, receipt, lineForReceipt, optsText, chips, buyForm, scale,
-    empty, cell, group, fmtDate, fmtTime, kicker, tpl, h, payLogos, payments
+    empty, cell, group, fmtDate, fmtTime, kicker, tpl, h, payLogos, payments, filled, giftLine, socials, socialRow
   };
 })(typeof window !== "undefined" ? window : globalThis);

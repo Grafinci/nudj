@@ -136,7 +136,8 @@ pagesEn.forEach(p => { write("en/" + p.file, renderEn(p, p.main)); produced.push
 /* ---------- صفحة 404 (مسارات مطلقة) + تحويل الروابط القديمة ---------- */
 {
   const ids = D.PRODUCTS.map(p => p.id);
-  const OLD = { "lamb-leg-boneless": "lamb-leg", "beef-round": "beef-topside", "box-family": "shop.html", "box-grill": "shop.html?a=extra", "box-steak": "beef-ribeye" };
+  const OLD = { "lamb-leg-boneless": "lamb-leg", "box-family": "shop.html", "box-grill": "shop.html?a=extra", "box-steak": "veal-entrecote" };
+  D.PRODUCTS.filter(D.locked).concat(D.ANIMALS.filter(a => a.off).map(a => ({ id: a.k }))).forEach(p => { OLD[p.id] = "shop.html"; });
   const DISH = { kabsa: "feast", mandi: "feast", slow: "feast", mashawi: "grill", burger: "grill", steak: "steak" };
   const p = { name: "notfound", file: "404.html", tab: "", mode: "push", back: ["index.html", "الرئيسية"], appTitle: "غير موجودة", noindex: true,
     title: "الصفحة غير موجودة · توّه", desc: "الصفحة المطلوبة غير موجودة." };
@@ -166,7 +167,7 @@ const stub = (file, js, fallback) => {
 };
 const idsJ = JSON.stringify(D.PRODUCTS.map(p => p.id));
 const { esc } = U;
-stub("category.html", `var a=q.get("a"),t=a==="ضأن"?"lamb.html":a==="بقر"?"beef.html":"";`, "shop.html");
+stub("category.html", `var a=q.get("a"),t=a==="ضأن"?"lamb.html":a==="عجل"?"veal.html":"";`, "shop.html");
 stub("cut.html", `var c=q.get("c");var t=${idsJ}.indexOf(c)>-1?c+".html":"";`, "shop.html");
 stub("product.html", `var c=q.get("id");var t=${idsJ}.indexOf(c)>-1?c+".html":"";`, "shop.html");
 stub("dish.html", `var d=q.get("d"),m={kabsa:"feast",mandi:"feast",mashawi:"grill",steak:"steak",burger:"grill",slow:"feast"};var t="advisor.html?o="+(m[d]||"feast");`, "advisor.html");
@@ -202,7 +203,7 @@ const priceTxt = p => p.sold === "carcass" ? p.sizes.map(s => `${s.l} ≈${s.kg}
 write("llms.txt", `# توّه — Tawwah
 
 > English version: ${C.base}en/
-> ملحمة إلكترونية سعودية ومستشار طبخ تفاعلي. ست مواشي (ضأن، ماعز، حاشي، عجل، بقر، جاموس)، قطعيات بالكيلو تُقطّع مجاناً بأي شكل، وذبائح كاملة ونصف وربع. المستشار يسأل عن المناسبة وعدد الأشخاص ويحسب الكميات بالجرام مع التتبيلة والفحم والبهارات، ثم يضيف الخطة للسلة.
+> ملحمة إلكترونية سعودية ومستشار طبخ تفاعلي. ثلاث مواشي (نعيمي، حاشي، عجل)، قطعيات بالكيلو تُقطّع مجاناً بأي شكل، وذبائح كاملة ونصف وربع. المستشار يسأل عن المناسبة وعدد الأشخاص ويحسب الكميات بالجرام مع التتبيلة والفحم والبهارات، ثم يضيف الخطة للسلة.
 
 - كل الأسعار بالريال السعودي وشاملة ضريبة القيمة المضافة (15٪). الأسعار الحالية مقترحة لنسخة العرض.
 - التقطيع مجاني. خدمات مدفوعة بالكيلو: تتبيل (${D.MARINADES.filter(m => m.p).map(m => m.n + " " + m.p).join("، ")} ر.س)، تسييخ ${D.SERVICES.skewer.p} ر.س، تغليف مفرّغ ${D.SERVICES.vacuum.p} ر.س (${D.SERVICES.vacuum.carcass} ر.س للذبيحة).
@@ -212,7 +213,7 @@ write("llms.txt", `# توّه — Tawwah
 ## المستشار
 - [مستشار توّه](${C.base}advisor.html)
 
-${D.ANIMALS.map(a => `## ${a.n}
+${D.shown().map(a => `## ${a.n}
 - [قطعيات ${a.n}](${C.base}${a.k}.html): ${a.note}
 ${D.cutsOf(a.k).map(p => `- [${p.name}](${C.base}${p.id}.html): ${p.short} — ${priceTxt(p)}`).join("\n")}`).join("\n\n")}
 

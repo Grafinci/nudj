@@ -12,17 +12,17 @@
   function results(q) {
     const w = A.norm(q).split(" ").filter(Boolean).map(t => ALIAS[t] || t);
     const P = idx.filter(x => w.every(t => x.h.indexOf(t) > -1)).map(x => x.p);
-    const animals = D.ANIMALS.filter(a => w.some(t => A.norm(a.n).indexOf(t) > -1));
+    const animals = D.shown().filter(a => w.some(t => A.norm(a.n).indexOf(t) > -1));
     if (!P.length) return U.empty("search", L(`ما لقينا نتائج لـ «${U.esc(q)}»`, `No results for “${U.esc(q)}”`), L("جرّب كلمة أبسط، أو اسأل المستشار.", "Try a simpler word, or ask the advisor."),
       `<div class="sugg">${SUGG.slice(0, 5).map(s => `<button class="sg" type="button" data-s="${s}">${s}</button>`).join("")}</div><button class="btn btn--ember" type="button" data-advisor="open" data-sheet style="margin-top:16px">${L("اسأل المستشار", "Ask the advisor")}</button>`);
-    return `${animals.length ? `<div class="res-group"><h2>${L("المواشي", "Animals")}</h2><div class="herd-rail herd-rail--sm">${animals.map(a => U.herdCard(a, D.ANIMALS.indexOf(a))).join("")}</div></div>` : ""}
+    return `${animals.length ? `<div class="res-group"><h2>${L("المواشي", "Animals")}</h2><div class="herd-rail herd-rail--sm">${animals.map(a => U.herdCard(a, D.shown().indexOf(a))).join("")}</div></div>` : ""}
       <div class="res-group"><h2>${L("القطعيات والمنتجات", "Cuts & products")} (${P.length})</h2><div class="rows">${P.map(p => U.productRow(p)).join("")}</div></div>`;
   }
   function idle() {
     const rec = S.recent.list();
     return `${rec.length ? `<div class="res-group"><h2 class="res-group__h">${L("عمليات بحث سابقة", "Recent searches")} <button class="link" type="button" data-clear-recent>${L("مسح", "Clear")}</button></h2><div class="sugg">${rec.map(s => `<button class="sg" type="button" data-s="${U.esc(s)}">${U.icon("clock")}${U.esc(s)}</button>`).join("")}</div></div>` : ""}
       <div class="res-group"><h2>${L("اقتراحات", "Suggestions")}</h2><div class="sugg">${SUGG.map(s => `<button class="sg" type="button" data-s="${s}">${s}</button>`).join("")}</div></div>
-      <div class="res-group"><h2>${L("تصفّح القطيع", "Browse the herd")}</h2><div class="herd-rail herd-rail--sm">${D.ANIMALS.map((a, i) => U.herdCard(a, i)).join("")}</div></div>`;
+      <div class="res-group"><h2>${L("تصفّح القطيع", "Browse the herd")}</h2><div class="herd-rail herd-rail--sm">${D.shown().map((a, i) => U.herdCard(a, i)).join("")}</div></div>`;
   }
   let first = true;
   function run(push) {

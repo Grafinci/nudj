@@ -10,7 +10,10 @@
   const onChange = (r, t) => { if (abT) abT.textContent = U.money(t) + " " + D.CONFIG.currency; if (abKg && r && r.kg) abKg.textContent = r.kg; };
   if (form && !form.dataset.bound) A.bindBuyForm(form, { onChange });
   else if (form) form.addEventListener("change", () => { const t = form.querySelector("[data-total]"); if (abT && t) abT.textContent = t.textContent; if (abKg) abKg.textContent = form.dataset.kg || ""; });
-  const ab = $("#abAdd"); if (ab && form) ab.addEventListener("click", () => form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })));
+  const ab = $("#abAdd"); /* ما اختار شي بعد؟ نسأله عن الكمية والتقطيع في ورقة. اختار؟ نضيفها مباشرة */
+  let touched = p.sold === "piece";
+  if (form) form.addEventListener("click", () => { touched = true; });
+  if (ab && form) ab.addEventListener("click", () => !touched && $(".pd__add") ? $(".pd__add").click() : form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit", { cancelable: true })));
 
   /* كم تحتاج؟ */
   const out = $("#mpOut"), v = $("#mpV");
@@ -25,7 +28,7 @@
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-mp]"); if (b) { n = Math.max(1, Math.min(60, n + +b.dataset.mp)); v.textContent = n; calc(); return; }
     if (e.target.closest("#mpSet") && form && form.setKg) {
-      const s = calc(); form.setKg(s.kg);
+      const s = calc(); form.setKg(s.kg); touched = true;
       const sc = $(".kgp", form); if (sc) { sc.classList.remove("flash"); void sc.offsetWidth; sc.classList.add("flash"); if (window.innerWidth < 900) sc.scrollIntoView({ behavior: "smooth", block: "center" }); }
       A.toast(D.L("ضبطنا الكمية على ", "Quantity set to ") + U.kgTxt(s.kg), { icon: "scale" });
     }

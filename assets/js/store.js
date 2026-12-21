@@ -10,7 +10,7 @@ window.NUDJ_STORE = (function () {
   const L = D.L || (ar => ar);
   const marinadeLabel = m => L("تتبيلة " + m.n, m.n + " marinade");
 
-  const K = { cart: "nudj_cart", wish: "nudj_wish", user: "nudj_user", orders: "nudj_orders", addr: "nudj_addr", recent: "nudj_recent", city: "nudj_city", plans: "nudj_plans", known: "nudj_known" };
+  const K = { cart: "nudj_cart", wish: "nudj_wish", user: "nudj_user", orders: "nudj_orders", addr: "nudj_addr", recent: "nudj_recent", city: "nudj_city", plans: "nudj_plans", known: "nudj_known", gift: "nudj_gift", wallet: "nudj_wallet" };
   function read(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 
@@ -143,6 +143,30 @@ window.NUDJ_STORE = (function () {
   }
 
   /* =========================================================
+     هدية التجربة: واحدة لكل طلب، ما تنحسب في الوزن ولا الإجمالي، وما تتكرر عيّنة جرّبها العميل
+     ========================================================= */
+  const gift = {
+    name: g => L(g.n, g.en || g.n),
+    log: () => read(K.orders, []).filter(o => o.gift && o.status !== "cancelled").map(o => Object.assign({ order: o.id, date: o.date }, o.gift)),
+    state(lines) {
+      const G = C.gift || {}, kg = totals(lines).kg;
+      if (!G.on || !(G.items || []).length || !kg) return null;
+      const tried = gift.log().map(x => x.k), inCart = (lines || getCart()).map(l => l.id);
+      const items = G.items.filter(x => tried.indexOf(x.k) < 0 && (!x.id || inCart.indexOf(x.id) < 0));
+      if (!items.length) return null;
+      const ok = kg >= G.at - 1e-9, k = read(K.gift, null);
+      return { ok, near: kg >= G.from - 1e-9, left: r2(Math.max(0, G.at - kg)), at: G.at, grams: G.grams, items, pick: ok ? items.find(x => x.k === k) || null : null };
+    },
+    set(k) { write(K.gift, k); emit("cart"); }
+  };
+
+  /* محفظة العميل: الأرصدة منفصلة، وكل حركة لها رقم وسبب. الحركات الحقيقية تجي من الخادم بعد اعتماد وسيلة الدفع */
+  const wallet = {
+    ledger: () => read(K.wallet, []),
+    balance() { const b = { prepaid: 0, refund: 0, promo: 0, pending: 0 }; wallet.ledger().forEach(x => { if (x.pending) b.pending = r2(b.pending + x.v); else if (b[x.type] != null) b[x.type] = r2(b[x.type] + x.v); }); b.total = r2(b.prepaid + b.refund + b.promo); return b; }
+  };
+
+  /* =========================================================
      المفضلة
      ========================================================= */
   const wish = {
@@ -202,8 +226,9 @@ window.NUDJ_STORE = (function () {
     create({ lines, coupon, address, slot, payment, plan }) {
       const t = totals(lines, coupon);
       const items = lines.map(l => { const p = D.byId(l.id); const b = breakdown(l); return { id: l.id, name: p.name, sold: p.sold, kg: l.kg, qty: l.qty, opts: l.opts, note: l.note, unit: unitPrice(p, l.opts), base: b.base, adds: b.adds, price: b.total, src: l.src || "" }; });
-      const u = user.get();
-      const o = { id: orderId(), date: Date.now(), items, totals: t, address, slot, payment, plan: plan || null, status: "placed", user: u ? { name: u.name, phone: u.phone } : null, log: [{ s: "placed", t: Date.now() }] };
+      const u = user.get(), gs = gift.state(lines);
+      const o = { id: orderId(), date: Date.now(), items, totals: t, address, slot, payment, plan: plan || null, status: "placed", pin: String(1000 + Math.floor(Math.random() * 9000)), user: u ? { name: u.name, phone: u.phone } : null, log: [{ s: "placed", t: Date.now() }] };
+      if (gs && gs.pick) { o.gift = { k: gs.pick.k, n: gs.pick.n, en: gs.pick.en, grams: gs.grams }; write(K.gift, null); }
       const l = read(K.orders, []); l.unshift(o); write(K.orders, l);
       emit("orders"); return o;
     },
@@ -244,6 +269,6 @@ window.NUDJ_STORE = (function () {
   return {
     on, emit, marinadeLabel, cityKey, cityLabel, sizeOf, unitPrice, fromPrice, breakdown, snapKg,
     cart: { get: getCart, add, setAmount, setOpts, remove, clear, has, count, linePrice, totals },
-    wish, user, normPhone, fmtPhone, addr, orders, plans, recent, city
+    gift, wallet, wish, user, normPhone, fmtPhone, addr, orders, plans, recent, city
   };
 })();

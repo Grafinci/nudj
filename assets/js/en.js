@@ -12,7 +12,7 @@
   const EN = {
     SCENE: {
       kicker: "Inside the butcher shop",
-      title: "Pick from the fridge, the chef preps it for you",
+      title: "Pick from the fridge, the butcher preps it for you",
       browse: "Or browse the list",
       lines: {
         hello: ["Welcome in! Take your time, and I'll tell you about anything that catches your eye.", "Hey there. Bone-in or ready to cut, it is all in the fridge. Pick one."],
@@ -29,7 +29,7 @@
         ],
         sugg: ["Try the {name}: {short}.", "Cooking {use}? The {name} won't let you down.", "See the {name}? {short}. {price}."],
         hover: ["{name}: {short}.", "{name}… {short}. Good for {uses}."],
-        pickChef: ["Great pick! The chef will sort out the cut and marinade with you.", "Good taste! Head to the chef, he'll prep it for your dish."],
+        pickChef: ["Great pick! Let me put on my gloves and mask, then I'll prep it.", "Good taste! One second while I suit up for cutting."],
         butcherHi: ["{name}? Great choice. How should I prep it?", "Let me see… {name}! Tell me the cut and weight and it's done."],
         prep: ["{prep}, got it. {d}.", "Sure thing, {prep}. {d}."],
         kg: ["{kg} feeds about {n}.", "{kg}? Nice, that's roughly {n}."],
@@ -59,8 +59,7 @@
         applepay: { s: "Pay with Face ID or Touch ID" },
         mada: { n: "mada", s: "mada bank card" },
         card: { n: "Credit card", s: "Visa or Mastercard" },
-        tamara: { n: "Tamara", s: "Split into 4 payments" },
-        cod: { n: "Cash on delivery", s: "Cash or card on delivery" }
+        tamara: { n: "Tamara", s: "Split into 4 payments" }
       },
       contact: {
         phone: "[Unified number]", whatsapp: "[WhatsApp number]", email: "[Email address]",
@@ -116,8 +115,8 @@
     },
 
     USES: {
-      grill: { n: "Grill" }, kabsa: { n: "Kabsa & mandi" }, steak: { n: "Steak" },
-      slow: { n: "Slow cooking & broth" }, oven: { n: "Oven" }, mince: { n: "Mince & kebab" }
+      grill: { n: "Grill", how: ["Take the meat out of the fridge 20 minutes before grilling.", "Season with salt, pepper and a little oil.", "Grill over calm embers with no flames, turning every two minutes.", "Rest for five minutes before serving."] }, kabsa: { n: "Kabsa & mandi", how: ["Brown the onion in ghee, add the meat and kabsa spices, and sear.", "Cover with hot water and simmer for 1.5 to 2 hours until tender.", "Strain the broth and cook soaked basmati in it (1.5 cups broth per cup of rice).", "Cover on low heat for 20 minutes, then serve the meat over the rice."] }, steak: { n: "Steak", how: ["Pat the steak dry and salt it 30 minutes before cooking.", "Heat a heavy pan until very hot.", "Cook two to three minutes a side, depending on thickness.", "Rest for five minutes, then slice against the grain."] },
+      slow: { n: "Slow cooking & broth", how: ["Sear the pieces on all sides in a heavy pot.", "Add onion, garlic and whole spices, then cover with hot water.", "Simmer for two to three hours until the meat falls apart.", "Adjust the salt at the end and serve with the broth."] }, oven: { n: "Oven", how: ["Season the meat and chill for two hours or overnight.", "Cover with foil in a tray with half a cup of water.", "Roast at 160°C for 2.5 to 3 hours until tender.", "Remove the foil for the last 20 minutes to brown."] }, mince: { n: "Mince & kebab", how: ["Mix the mince with grated, squeezed onion, salt and spices.", "Chill for 30 minutes so it holds together.", "Shape onto skewers or into even patties.", "Cook all the way through until no pink remains."] }
     },
 
     ZONES: { neck: "Neck", shoulder: "Shoulder", rack: "Rack / rib", loin: "Loin", strip: "Strip", leg: "Leg", breast: "Breast", shank: "Shank", ribs: "Ribs", hump: "Hump" },
@@ -271,19 +270,21 @@
     },
 
     COPY: {
-      ticker: ["Free cutting, any style", "Marinating and skewering on request", "The advisor works it out to the gram", "Free delivery from {freeOver} SAR", "Lamb · Camel · Beef"],
+      ticker: ["Free cutting, any style", "Marinating and skewering on request", "The advisor works it out to the gram", "Free delivery from {freeOver} SAR", "Lamb · Camel · Veal"],
       nav: { shop: "Shop", herd: "The Herd", carcass: "Carcasses", extras: "BBQ kit", advisor: "Advisor", search: "Ribs, kabsa, camel…" },
+      creed: { line: "Saudi and premium. Nothing else.", kicker: "Our philosophy", title: "We only sell premium Saudi meat.", sub: "Every cut is a local product, chosen with care. Nothing imported, no second grade.", name: "Why “Tawwah”?", nameSub: "It means “just now”: we cut nothing until you order." },
       footer: { about: "An online butcher and cooking advisor: tell us the occasion and we'll cut the meat for your dish, to the gram.", copyright: "© 2026 Tawwah · Kingdom of Saudi Arabia" },
       home: {
         seoTitle: "Tawwah · Meat advisor & butcher: meat cut for your occasion, to the gram",
-        seoDesc: "Tell the Tawwah advisor the occasion (BBQ, kabsa, a whole carcass, steak) and it works out the quantity to the gram, plus the cut, marinade and charcoal. Lamb, camel and beef, with free cutting.",
+        seoDesc: "Tell the Tawwah advisor the occasion (BBQ, kabsa, a whole carcass, steak) and it works out the quantity to the gram, plus the cut, marinade and charcoal. Lamb, camel and veal, with free cutting.",
         hero: { eyebrow: "A meat advisor, not just a shop", title: "More than an online butcher.", em: "Your meat advisor.", sub: "Tell us the occasion and headcount. The advisor works out every cut to the gram.", cta1: "Start with the advisor", cta2: "Enter the butcher shop", s1: "animals", s2: "cuts", s3: "SAR for cutting" },
+        start: { title: "Fresh meat, cut for your dish.", sub: "We cut it after you order, and you pick the delivery day and time.", cta1: "Choose your dish", cta2: "Shop the meat" },
         features: { bubble: "How many guests?", kicker: "What sets us apart", title: "An advisor first, a shop second.", sub: "Everything you need to order right the first time.", items: [
           { t: "The advisor", d: "Asks about the occasion and headcount, then gives you a plan to the gram you can order in one tap.", go: "Start now" },
-          { t: "The butcher shop", d: "Pick from the case with the butcher, and the chef cuts and marinates it for you.", go: "Step inside" },
+          { t: "The butcher shop", d: "Pick from the fridge, and the butcher suits up and preps it for you.", go: "Step inside" },
           { t: "Cuts map", d: "Tap any number on the drawing to see the cut, its price and how it can be cut.", go: "Open the map" },
           { t: "Free cutting", d: "Kabsa pieces, cubes, slices, steaks, mince, kebab. No extra charge.", go: "Shop cuts" }] },
-        herd: { kicker: "The Herd", title: "Lamb, camel and beef.", sub: "Pick an animal and see its cuts on the drawing, every dot is a cut you can order, cut the way you want.", link: "Cuts map" },
+        herd: { kicker: "The Herd", title: "Lamb, camel and veal.", sub: "Pick an animal and see its cuts on the drawing, every dot is a cut you can order, cut the way you want.", link: "Cuts map" },
         occasions: { kicker: "The Advisor", title: "Your occasion first. The cut second.", sub: "Pick the occasion and the advisor takes it from there: cubes, slices or whole cuts? Marinated? Skewered? Then it hands you a receipt to the gram.", go: "Start" },
         how: { kicker: "How it works", title: "From “we have guests” to a ready receipt.", cta: "Try it with a BBQ party",
           steps: [{ t: "Name the occasion and headcount", d: "BBQ for ten? Camel kabsa for twenty? Pick one, or type it in your own words." }, { t: "Answer the butcher's questions", d: "Cubes or slices? Bone-in? Marinade? Skewers? Every option is clear, with its price." }, { t: "Adjust and order", d: "Change any weight with − and +, add a second dish, and order the whole plan in one tap." }] },
@@ -294,17 +295,17 @@
         faq: { kicker: "Questions", title: "Before you order", link: "All questions" }
       },
       shop: { title: "Shop", sub: "products · prices include VAT", ask: "Not sure? Ask the advisor", empty: "No products match this filter" },
-      herd: { title: "The Herd", sub: "Lamb, camel and beef, every cut numbered on the drawing." },
+      herd: { title: "The Herd", sub: "Lamb, camel and veal, every cut numbered on the drawing." },
       animal: { ask: "Ask about the cuts of", carcassSub: "Free cutting in any style: freezer, kabsa, mandi or by dish." },
       product: { free: "Free cutting", howMuch: "How much do you need?", pair: "Goes well with", pairSub: "Kit and spices that suit this cut." },
       advisorPage: { kicker: "Tawwah Advisor", title: "Name the occasion.", em: "We'll work it out to the gram.", sub: "You can go back and change any answer. Once you have a plan, add a second occasion or adjust any weight before you order.", rules: "How does it calculate?", note: "Quantities are approximate raw weights, rounded to the nearest half kilo." },
       help: { title: "How can we help?", sub: "Can't find your answer? <a class=\"link\" href=\"contact.html\">Contact us</a>." },
       about: { title: "A butcher that asks before it cuts.",
-        body: "<p class=\"lead\">Most people don't know how many kilos they need for ten guests, or which cut works for mandi. Tawwah is built around that question: tell us the occasion and we'll work out the rest.</p>\n<h2>What we offer</h2>\n<ul><li><b>The herd:</b> lamb, camel and beef, {cutsCount} cuts by the kilo and {carcassCount} carcasses.</li><li><b>Free cutting:</b> kabsa pieces, skewer cubes, slices, steaks, rounds, mince, kebab, any style you like.</li><li><b>Services on request:</b> marinating, skewering and vacuum packing, at a clear price per kilo.</li><li><b>The advisor:</b> works out quantities to the gram, plus the kit and spices, and you order the whole plan.</li></ul>\n<h2>Company details</h2>\n<ul><li>Trade name: Tawwah (توّه)</li><li>City: {city}</li><li>Commercial registration: {cr}</li><li>VAT number: {vatNo}</li></ul>" },
+        body: "<p class=\"lead\">Most people don't know how many kilos they need for ten guests, or which cut works for mandi. Tawwah is built around that question: tell us the occasion and we'll work out the rest.</p>\n<h2>Our philosophy</h2>\n<p>We only sell premium Saudi meat. Nothing imported.</p>\n<h2>What we offer</h2>\n<ul><li><b>The herd:</b> lamb, camel and veal, {cutsCount} cuts by the kilo and {carcassCount} carcasses.</li><li><b>Free cutting:</b> kabsa pieces, skewer cubes, slices, steaks, rounds, mince, kebab, any style you like.</li><li><b>Services on request:</b> marinating, skewering and vacuum packing, at a clear price per kilo.</li><li><b>The advisor:</b> works out quantities to the gram, plus the kit and spices, and you order the whole plan.</li></ul>\n<h2>Company details</h2>\n<ul><li>Trade name: Tawwah (توّه)</li><li>City: {city}</li><li>Commercial registration: {cr}</li><li>VAT number: {vatNo}</li></ul>" },
       contact: { title: "Contact us", sub: "A question about your order or the cutting? We're here.", formTitle: "Send us a message" },
-      terms: { updated: "[Date]",
-        body: "<h2>1. Definitions</h2>\n<p>“Tawwah”, “we” or “us”: the establishment that owns the store (Commercial Registration {cr}). “Customer”: anyone who uses or buys from the store. “Advisor”: the interactive quantity calculator on the website.</p>\n<h2>2. Orders and prices</h2>\n<p>Prices are in Saudi riyals and include VAT. Cuts are sold by the kilo; carcass weights are approximate and listed on each product page. An order is confirmed once payment is completed or cash on delivery is selected.</p>\n<h2>3. Delivery</h2>\n<p>Delivery takes place on the day and in the slot chosen by the customer, within the cities we cover. Delivery costs {fee} SAR and is free on orders of {freeOver} SAR or more.</p>\n<h2>4. Returns and cancellation</h2>\n<p>Meat is a fresh product and cannot be returned after delivery unless it arrives in poor condition or does not match the order, provided this is reported within [reporting period]. An order can be cancelled before preparation begins.</p>\n<h2>5. Extra services</h2>\n<p>Cutting is free. Marinating, skewering and vacuum packing are paid services charged per kilo (or a flat fee per carcass) and shown separately on the receipt.</p>\n<h2>6. The advisor</h2>\n<p>Quantities suggested by the advisor are estimates to help the customer, who is responsible for reviewing and adjusting them before confirming an order.</p>\n<h2>7. Contact</h2>\n<p>For any enquiry: {phone} · {email}</p>" },
-      privacy: { updated: "[Date]",
+      terms: { updated: "December 2026",
+        body: "<h2>1. Definitions</h2>\n<p>“Tawwah”, “we” or “us”: the establishment that owns the store (Commercial Registration {cr}). “Customer”: anyone who uses or buys from the store. “Advisor”: the interactive quantity calculator on the website.</p>\n<h2>2. Orders and prices</h2>\n<p>Prices are in Saudi riyals and include VAT. Cuts are sold by the kilo; carcass weights are approximate and listed on each product page. An order is confirmed once payment is completed.</p>\n<h2>3. Delivery</h2>\n<p>Delivery takes place on the day and in the slot chosen by the customer, within the cities we cover. Delivery costs {fee} SAR and is free on orders of {freeOver} SAR or more.</p>\n<h2>4. Returns and cancellation</h2>\n<p>Meat is a fresh product and cannot be returned after delivery unless it arrives in poor condition or does not match the order, provided this is reported within [reporting period]. An order can be cancelled before preparation begins.</p>\n<h2>5. Extra services</h2>\n<p>Cutting is free. Marinating, skewering and vacuum packing are paid services charged per kilo (or a flat fee per carcass) and shown separately on the receipt.</p>\n<h2>6. The advisor</h2>\n<p>Quantities suggested by the advisor are estimates to help the customer, who is responsible for reviewing and adjusting them before confirming an order.</p>\n<h2>7. Contact</h2>\n<p>For any enquiry: {phone} · {email}</p>" },
+      privacy: { updated: "December 2026",
         body: "<h2>Data we collect</h2>\n<ul><li>Your mobile number and name, to sign in and confirm orders.</li><li>The delivery addresses you save.</li><li>Order details and the advisor plans you save.</li></ul>\n<h2>How we use it</h2>\n<ul><li>To prepare and deliver orders and contact you about them.</li><li>To keep advisor plans in your account.</li><li>To improve the service. We do not sell your data to anyone.</li></ul>\n<h2>Payment</h2>\n<p>Payments are processed by an approved payment provider, and we do not store your card details.</p>\n<h2>Your rights</h2>\n<p>You can ask to see, correct or delete your data by contacting us at {email}, in line with the Personal Data Protection Law of the Kingdom of Saudi Arabia.</p>" }
     },
 
@@ -322,7 +323,7 @@
         ["Can I ask for a special cut?", "Yes. Write it in “Note for the butcher” on the product page, for example: “legs whole, the rest cut for the freezer”."],
         ["Are the weights exact?", "Cuts are weighed to the weight you choose on the scale. Carcass weights are approximate because every animal is different; the approximate weight is shown under each size."]] },
       payment: { t: "Payment", items: [
-        ["Which payment methods are available?", "mada, Apple Pay, Visa and Mastercard, instalments with Tamara, and cash on delivery."],
+        ["Which payment methods are available?", "mada, Apple Pay, Visa and Mastercard, and instalments with Tamara."],
         ["Do prices include VAT?", "Yes, all prices include 15% VAT, and the VAT amount is shown on the receipt."],
         ["How do I use a discount code?", "Enter it at checkout. Discount codes apply to meat only, not to extra services or the BBQ kit."]] },
       returns: { t: "Returns & cancellation", items: [

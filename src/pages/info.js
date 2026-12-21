@@ -3,7 +3,7 @@ module.exports = function (ctx) {
   const { D, U, C } = ctx;
   const { icon, esc, tpl, h, L } = U;
   const T = D.COPY, K = C.contact;
-  const draft = C.demo ? `<p class="demo-banner">${icon("info")}${L("نموذج مبدئي، راجع النص مع مستشار قانوني وعدّل ما بين [الأقواس] قبل الإطلاق.", "Draft template، review this text with a legal adviser and replace everything in [brackets] before launch.")}</p>` : "";
+  const draft = C.demo ? `<p class="demo-banner">${icon("info")}${L("نموذج مبدئي، النص النهائي للشروط والسياسات يُضاف قبل الإطلاق.", "Draft template: the final terms and policies will be added before launch.")}</p>` : "";
   const push = (name, file, title, appTitle, desc, main, extra) => Object.assign({
     name, file, tab: "account", mode: "push", back: ["account.html", L("حسابي", "My account")], appTitle, title: title + L(" · توّه", " · Tawwah"), desc, main, tone: "light"
   }, extra || {});
@@ -32,11 +32,9 @@ module.exports = function (ctx) {
   ${h.crumbs([[L("تواصل معنا", "Contact us")]])}
   <div class="page-head"><h1 class="large-title">${esc(T.contact.title)}</h1><p>${tpl(T.contact.sub)}</p></div>
   <div class="contact-grid">
-    <div class="ccard">${icon("phone")}<b>${L("الهاتف", "Phone")}</b><span class="num" dir="ltr">${esc(K.phone)}</span></div>
-    <div class="ccard">${icon("chat")}<b>${L("واتساب", "WhatsApp")}</b><span class="num" dir="ltr">${esc(K.whatsapp)}</span></div>
-    <div class="ccard">${icon("mail")}<b>${L("البريد الإلكتروني", "Email")}</b><span>${esc(K.email)}</span></div>
-    <div class="ccard">${icon("clock")}<b>${L("ساعات العمل", "Opening hours")}</b><span>${esc(K.hours)}</span></div>
+    ${[["phone", L("الهاتف", "Phone"), K.phone], ["chat", L("واتساب", "WhatsApp"), K.whatsapp], ["mail", L("البريد الإلكتروني", "Email"), K.email], ["clock", L("ساعات العمل", "Opening hours"), K.hours]].filter(x => U.filled(x[2])).map(x => `<div class="ccard">${icon(x[0])}<b>${x[1]}</b><span${x[0] === "clock" ? "" : ' dir="ltr"'}>${esc(x[2])}</span></div>`).join("")}
   </div>
+  ${U.socialRow("socials--lg")}
   <section class="section" aria-labelledby="cfH">
     <h2 id="cfH" class="h2">${esc(T.contact.formTitle)}</h2>
     <form class="card" id="contactForm" novalidate style="max-width:640px">
