@@ -455,9 +455,9 @@ module.exports = function (ctx) {
   <ul class="serves">${p.sizes.map(s => `<li><b>${esc(s.l)}</b><span class="num">≈ ${s.kg} ${KG}</span><em>${L("كبسة لـ " + Math.floor(s.kg / 0.45) + " شخص تقريباً", "Kabsa for about " + Math.floor(s.kg / 0.45) + " people")}</em></li>`).join("")}</ul>
   <button type="button" class="btn btn--line btn--sm" data-advisor="carcass" data-sheet>${L("احسبها لي على عددنا", "Work it out for our group")} ${icon("chevL")}</button></div>` : "";
 
-    const where = p.zone && a && a.pins[p.zone] ? `<div class="pd-where"><h3>${L("مكانها في " + a.n, "Where it sits on the " + a.n.toLowerCase())}</h3><p class="muted">${D.ZONES[p.zone]}</p>
-      ${U.herdMap(a).replace(`data-pin="${p.id}"`, `data-pin="${p.id}" aria-current="true"`).replace('class="herd-map"', 'class="herd-map herd-map--focus"')}</div>` : p.sold === "carcass" && a ? `<div class="pd-where"><h3>${L("وش يجيك فيها", "What you get")}</h3><p class="muted">${p.parts ? p.parts.map(x => `${esc(x.l)}: ${esc(x.d)}`).join(" · ") : /half/.test(p.id) ? L("جنب كامل من الذبيحة، من الرقبة إلى الفخذ.", "One full side, from neck to leg.") : L("كل القطع اللي على الرسم.", "Every cut on the drawing.")}</p>
-      ${U.herdMap(a)}</div>` : "";
+    const map = isExtra ? "" : U.whereMap(p);
+    const where = map ? `<div class="pd-where"><h3>${p.sold === "carcass" ? L("وش يجيك فيها", "What you get") : L("مكانها في " + a.n, "Where it sits on the " + a.n.toLowerCase())}</h3><p class="muted">${esc(U.whereTxt(p))}</p>
+      ${map}</div>` : "";
 
     /* ترتيب العميل: الصورة ← الاسم ← السعر ← عن القطعة ومكانها ← الطبخ ← وبعدها الكمية والتقطيع، وزر السلة ثابت */
     const about = `<section class="pd-about"><h2>${L("عن ", "About ")}${esc(p.name)}</h2><p>${esc(p.info)}</p>
@@ -481,7 +481,7 @@ module.exports = function (ctx) {
       ${imgs.length > 1 ? `<div class="pd__thumbs">${imgs.map((s, i) => `<button type="button" data-thumb="${esc(s)}"${i ? "" : ' aria-current="true"'}><img src="${esc(s)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     </div>
     <div class="pd__buy">
-      <div class="pd__meta"><span class="tag__code num">${p.code}</span><span>${a ? esc(a.n) : esc(D.COPY.nav.extras)}${p.bone ? L(" · بالعظم", " · bone-in") : ""}${p.zone ? " · " + D.ZONES[p.zone] : ""}</span></div>
+      <div class="pd__meta"><span class="tag__code num">${p.code}</span><span>${a ? esc(a.n) : esc(D.COPY.nav.extras)}${p.bone ? L(" · بالعظم", " · bone-in") : ""}${p.zone && D.ZONES[p.zone] ? " · " + D.ZONES[p.zone] : ""}</span></div>
       <h1 class="pd__t">${esc(p.name)}</h1>
       <p class="pd__short">${esc(p.short)}</p>
       <div class="pd__price">${U.priceTag(p)}${p.sold === "kg" ? `<span class="pd__free">${icon("knife")}${esc(T.free)}</span>` : ""}</div>

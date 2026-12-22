@@ -31,6 +31,16 @@
         hover: ["{name}: {short}.", "{name}… {short}. Good for {uses}."],
         pickChef: ["Great pick! Let me put on my gloves and mask, then I'll prep it.", "Good taste! One second while I suit up for cutting."],
         butcherHi: ["{name}? Great choice. Have a read, and I'll cut it when you're ready.", "Suited up! Read about the {name}, the cutting is on me."],
+        prep: ["{prep}, got it. {d}.", "Sure thing, {prep}. {d}."],
+        kg: ["{kg} feeds about {n}.", "{kg}? Nice, that's roughly {n}."],
+        mar: ["{n} marinade? You know what you're doing.", "{n}… my personal favourite."],
+        marNone: ["Plain? You like to be in control. Respect."],
+        skew: ["I'll skewer it so it goes straight on the coals."],
+        size: ["{l}, about {kg} kg after prep."],
+        style: ["{n}: {d}."],
+        butcherIdle: ["The knife's ready, I'm ready… just waiting on you.", "Don't worry about the cutting, it's free, any style.", "Take your time, but this cut wants to go home."],
+        chopping: ["One sec… chop, chop, chop."],
+        done: ["Done, wrapped in butcher paper and in your cart.", "Here you go! It's in your cart. Fancy another cut?"],
         animal: ["Here's the {n}. What catches your eye?"],
         open: ["There you go, the fridge is open. Drag or use the arrows."],
         back: ["Back again? The fridge is waiting. What's next?", "Nice. Shall we keep going? I've got ideas."]
@@ -134,9 +144,9 @@
         info: "Rich in collagen, which after 3 hours over low heat becomes meat you can lift off the bone with a spoon." },
       "lamb-breast": { name: "Lamb breast & ribs", short: "Layers of meat and fat",
         info: "Layers of fat and meat between thin ribs, they melt at low heat or crisp up over gentle coals." },
-      "lamb-mince": { name: "Minced lamb", short: "For kebab and kofta",
+      "lamb-mince": { place: "From the shoulder and breast.", name: "Minced lamb", short: "For kebab and kofta",
         info: "From the shoulder and breast, with enough fat to hold kebab on the skewer and keep it juicy." },
-      "lamb-liver": { name: "Lamb liver", short: "For breakfast and the grill",
+      "lamb-liver": { place: "From inside the carcass, behind the ribs.", name: "Lamb liver", short: "For breakfast and the grill",
         info: "Cooks fast over high heat. Overcooking makes it tough, two minutes a side is enough." },
 
       /* ---------- goat ---------- */
@@ -164,9 +174,9 @@
         info: "Long bones and meat under a layer of fat, for long cooking or a covered oven." },
       "camel-hump": { name: "Camel hump", short: "Pure fat for kebab and cooking",
         info: "Dense white fat, added to mince and kebab or rendered down for cooking." },
-      "camel-mince": { name: "Minced camel", short: "Lean red mince",
+      "camel-mince": { place: "Boneless camel meat, not a single cut.", name: "Minced camel", short: "Lean red mince",
         info: "A distinctive flavour and little fat, mix it with hump fat for a juicier kebab." },
-      "camel-liver": { name: "Camel liver", short: "For the grill and breakfast",
+      "camel-liver": { place: "From inside the carcass, behind the ribs.", name: "Camel liver", short: "For the grill and breakfast",
         info: "Larger and stronger in flavour than lamb liver. Slice it thin and grill it fast." },
 
       /* ---------- veal ---------- */
@@ -180,9 +190,9 @@
         info: "From the leg, pounded thin, a minute a side in a hot pan, or breaded." },
       "veal-shank": { name: "Veal shank", short: "Rounds with marrow",
         info: "Cross-cut rounds with the marrow, two hours over low heat and the meat turns buttery." },
-      "veal-mince": { name: "Minced veal", short: "Light, balanced mince",
+      "veal-mince": { place: "Boneless veal, not a single cut.", name: "Minced veal", short: "Light, balanced mince",
         info: "A lean mince for kofta, sauces and stuffed vegetables." },
-      "veal-liver": { name: "Veal liver", short: "Delicate and mild",
+      "veal-liver": { place: "From inside the carcass, behind the ribs.", name: "Veal liver", short: "Delicate and mild",
         info: "Softer and milder than lamb liver. Thin slices and high heat." },
 
       /* ---------- beef ---------- */

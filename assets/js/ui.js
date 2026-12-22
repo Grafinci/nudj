@@ -180,7 +180,27 @@
       const pos = `style="left:${z[0] + (n - 1) * 4}%;top:${z[1] + (n - 1) * 5}%"`;
       return o.static ? `<span class="pin" data-pin="${p.id}" ${pos}><span class="num">${p.code.slice(2)}</span></span>` : `<a class="pin" href="${url.product(p.id)}" data-pin="${p.id}" ${pos}><span class="num">${p.code.slice(2)}</span><em>${esc(p.name)}</em></a>`;
     }).join("");
-    return `<div class="herd-map${o.cls ? " " + o.cls : ""}" style="aspect-ratio:${a.ratio.toFixed(3)}">${herdArt(a.k, "herd-map__art")}${pins}</div>`;
+    return `<div class="herd-map${o.cls ? " " + o.cls : ""}" style="aspect-ratio:${a.ratio.toFixed(3)}">${herdArt(a.k, "herd-map__art")}${pins}${(o.marks || []).map(m => `<span class="pin pin--mark" aria-current="true" style="left:${m.z[0]}%;top:${m.z[1]}%">${icon("pin", "", 2)}${m.n ? `<em>${esc(m.n)}</em>` : ""}</span>`).join("")}</div>`;
+  }
+
+  /* مكان القطعة على رسم الماشية: نفس الجملة ونفس الرسم في صفحة المنتج والملحمة والإضافة السريعة والمستشار */
+  function whereTxt(p) {
+    if (p.sold === "carcass") return p.parts ? p.parts.map(x => x.l + ": " + x.d).join(" · ") : /half/.test(p.id) ? L("جنب كامل من الذبيحة، من الرقبة إلى الفخذ.", "One full side, from neck to leg.") : L("كل القطع اللي على الرسم.", "Every cut on the drawing.");
+    return p.place || D.ZONES[p.zone] || "";
+  }
+  function whereMap(p, o) {
+    const a = D.animal(p.animal); if (!a || !a.pins || p.sold === "piece" || (p.sold === "kg" && !a.pins[p.zone] && !p.place)) return "";
+    o = o || {}; if (p.sold === "carcass") return herdMap(a, o);
+    const cls = o.cls ? " " + o.cls : "";
+    /* المفروم والكبدة: ما لهم رقم على الرسم، فنعلّم المنطقة اللي يجون منها */
+    if (!a.pins[p.zone]) { const at = (p.at || []).filter(z => a.pins[z]); return herdMap(a, Object.assign({}, o, { cls: (at.length ? "herd-map--focus" : "") + cls, marks: at.map((z, i) => ({ z: a.pins[z], n: i ? "" : p.name })) })); }
+    return herdMap(a, Object.assign({}, o, { cls: "herd-map--focus" + cls })).replace(`data-pin="${p.id}"`, `data-pin="${p.id}" aria-current="true"`);
+  }
+
+  /* سطر «مكانها» اللي ينفتح على الرسم (الإضافة السريعة والمستشار) */
+  function whereBox(p) {
+    const m = whereMap(p, { static: 1 }); if (!m) return "";
+    return `<details class="where-box"><summary>${icon("pin")}<span><b>${p.sold === "carcass" ? L("وش يجيك فيها", "What you get") : L("مكانها", "Where")}</b> ${esc(whereTxt(p))}</span>${icon("chevL", "", 2.2)}</summary>${m}</details>`;
   }
 
   /* ---------------- الباركود (زخرفي من رقم الطلب) ---------------- */
@@ -378,7 +398,7 @@
 
   root.NUDJ_UI = {
     L, EN, R, site, altName, esc, money, money2, cur, kgTxt, icon, logo, brand, mark, url, img, slot, productImg, herdArt, sizeOf, perTxt, priceTag, animalName,
-    savings, saveNote, tagCard, grid, productRow, spec, herdCard, herdMap, barcode, receipt, lineForReceipt, optsText, chips, buyForm, scale,
+    savings, saveNote, tagCard, grid, productRow, spec, herdCard, herdMap, whereTxt, whereMap, whereBox, barcode, receipt, lineForReceipt, optsText, chips, buyForm, scale,
     empty, cell, group, fmtDate, fmtTime, kicker, tpl, h, payLogos, payments, filled, giftLine, socials, socialRow
   };
 })(typeof window !== "undefined" ? window : globalThis);

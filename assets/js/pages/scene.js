@@ -1,8 +1,10 @@
 /* =========================================================
    توّه: جولة في الملحمة (صفحة المتجر)
-   الثلاجة: القطع معلّقة على خطّافات وفي ثلاجة العرض، والجزار واقف يعلّق
-   على ما تمرّ عليه. أي قطعة تنضغط: الجزار يلبس لبس التقطيع ويوصلك لصفحتها
-   (مكان واحد لكل المعلومات والتقطيع والإضافة للسلة). الرجوع يعيدك لنفس الثلاجة.
+   غرفتان على مسار واحد، والعميل ما يطلع من الملحمة:
+   1) الثلاجة: القطع معلّقة على خطّافات وفي ثلاجة العرض، والجزار يعلّق عليها.
+   2) طاولة التقطيع: صورة القطعة ثابتة، وجنبها ملخص صفحتها ينزل فيه العميل
+      (عنها، مكانها في الذبيحة، طبخها، التقطيع والوزن). يضغط «قطّعها»
+      فتتقطع قدامه وتنلف وتنزل في السلة. وزر صغير يفتح الصفحة الكاملة.
    ========================================================= */
 (function () {
   "use strict";
@@ -20,7 +22,7 @@
   if (!animals.length) return;
   /* آخر ماشية اختارها العميل تبقى لما يرجع من صفحة القطعة */
   let last = ""; try { last = sessionStorage.getItem("nudj_scene_a") || ""; } catch (e) { }
-  const st = { a: animals.some(a => a.k === last) ? last : animals[0].k, busy: false, idleN: 0 };
+  const st = { a: animals.some(a => a.k === last) ? last : animals[0].k, room: "wall", p: null, o: {}, busy: false, idleN: 0 };
 
   /* ---------------- الكلام: من لوحة التحكم ← «الملحمة والشخصيات» (D.SCENE) ---------------- */
   const SC = D.SCENE || {};
@@ -36,7 +38,7 @@
   const vars = p => ({ name: p.name, short: (p.short || "").replace(/[.،]$/, ""), price: price(p), uses: usesTxt(p) || L("أي طبخة", "anything"), use: ((D.USES[(p.uses || [])[0]] || {}).n) || L("طبخة", "a cook") });
   const imgOf = p => p.img || (p.gallery && p.gallery[0]) || "";
   const pic = (p, cls) => { const s = imgOf(p); return s ? `<img class="${cls}" src="${esc(s)}" alt="" loading="lazy" decoding="async">` : `<span class="${cls} is-ph"></span>`; };
-
+  const people = kg => { const n = Math.max(1, Math.round(kg / 0.35)); return n === 1 ? L("شخص واحد", "one person") : n === 2 ? L("شخصين", "two people") : EN ? n + " people" : n + (n <= 10 ? " أشخاص" : " شخص"); };
 
   /* ---------------- الهيكل ---------------- */
   const hook = '<svg class="sc-hook" viewBox="0 0 24 60" aria-hidden="true"><path d="M12 2v6M12 8c6 0 7 9 0 9s-6 9 0 13c6 4 6 12 0 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -53,7 +55,7 @@
       ${SC.browse ? `<a class="seeall" href="${document.getElementById("grid") ? "#grid" : "shop.html#grid"}">${esc(SC.browse)}</a>` : ""}
     </div>
   </div>
-  <div class="sc-stage tone-dark" >
+  <div class="sc-stage tone-dark" data-room="wall">
     <div class="sc-track">
       <section class="sc-room sc-room--wall" aria-label="${L("ثلاجة العرض", "The display fridge")}">
         <div class="sc-lights" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -64,7 +66,7 @@
           <div class="sc-case__base"><span aria-hidden="true">${L("ثلاجة العرض", "Display fridge")} · <bdi dir="ltr">2°C</bdi></span><button type="button" class="sc-case__btn" data-fridge data-fridge-lbl>${L("افتح", "Open")}</button></div>
         </div>
       </section>
-
+      <section class="sc-room sc-room--block" aria-label="${L("طاولة التقطيع", "The cutting table")}" data-block></section>
     </div>
     <div class="sc-host">
       <div class="sc-bub" role="status" aria-live="polite"><p data-say></p><div class="sc-bub__act" data-act></div></div>
@@ -139,8 +141,64 @@
     row.addEventListener("dragstart", e => e.preventDefault());
   })();
 
+  /* ---------------- طاولة التقطيع: الصورة ثابتة، والملخص ينزل ---------------- */
+  const chips = (name, items, cur, hint) => `<div class="sc-opt"><span class="sc-opt__l">${name}${hint ? ` <small>${hint}</small>` : ""}</span><div class="sc-chips">${items.map(it => `<button type="button" class="sc-chip" aria-pressed="${it.k === cur}" data-set="${it.set}" data-v="${it.k}">${esc(it.n)}${it.x ? `<small>${esc(it.x)}</small>` : ""}</button>`).join("")}</div></div>`;
+  const check = (k, n, x) => `<label class="sc-check"><input type="checkbox" data-chk="${k}"${st.o[k] ? " checked" : ""}> ${esc(n)} <small>+${x}</small></label>`;
+  const paid = L("خدمة إضافية", "Extra"), free = L("مجاني", "Free"), perKg = " / " + L("كجم", "kg");
+  const extrasHTML = () => {
+    const p = st.p, kg = p.sold === "kg", V = D.SERVICES.vacuum;
+    return (kg && D.PREPS[st.o.prep] && D.PREPS[st.o.prep].skew ? check("skewer", D.SERVICES.skewer.n, D.SERVICES.skewer.p + perKg) : "") + check("vacuum", V.n, kg ? V.p + perKg : V.carcass);
+  };
+  function renderBlock() {
+    const p = st.p, o = st.o, an = D.animal(p.animal);
+    let opts = "";
+    if (p.sold === "kg") {
+      opts += `<div class="sc-opt"><span class="sc-opt__l">${L("الوزن", "Weight")}</span><div class="sc-kg"><button type="button" data-kg="-1" aria-label="${L("أقل", "Less")}">−</button><output class="num" data-kgout>${U.kgTxt(o.kg)}</output><button type="button" data-kg="1" aria-label="${L("أكثر", "More")}">+</button><small data-ppl>${L("يكفي ", "Feeds ")}${people(o.kg)}</small></div></div>`;
+      opts += chips(L("التقطيع", "Cut"), p.preps.map(k => ({ k, n: D.PREPS[k].n, set: "prep" })), o.prep, free);
+      opts += chips(L("التتبيل", "Marinade"), D.MARINADES.map(m => ({ k: m.k, n: m.n, x: m.p ? "+" + m.p : "", set: "marinade" })), o.marinade, paid);
+    } else {
+      opts += chips(L("الحجم", "Size"), p.sizes.map(s => ({ k: s.k, n: s.l, x: s.kg + " " + L("كجم", "kg"), set: "size" })), o.size);
+      if (p.parts) opts += chips(L("الجزء", "Part"), p.parts.map(x => ({ k: x.k, n: x.l, set: "part" })), o.part);
+      opts += chips(L("التقطيع", "Cutting"), D.STYLES.map(s => ({ k: s.k, n: s.n, set: "style" })), o.style, free);
+    }
+    const uses = (p.uses || []).map(u => D.USES[u]).filter(u => u && u.how);
+    const src = imgOf(p), N = 5;
+    $("[data-block]").innerHTML = `
+      <div class="sc-board" data-board>
+        <div class="sc-board__wood" aria-hidden="true"></div>
+        <div class="sc-board__meat${src ? "" : " is-ph"}" role="img" aria-label="${esc(p.name)}">${src ? Array(N).fill(0).map((_, i) => `<i style="--n:${i};--x:${i - (N - 1) / 2}"><img src="${esc(src)}" alt=""></i>`).join("") : ""}</div>
+        <div class="sc-paper" aria-hidden="true"><span class="sc-paper__seal">${U.mark("")}</span><span class="sc-paper__t">${esc(p.name)}</span></div>
+        <svg class="sc-cleaver" viewBox="0 0 120 70" aria-hidden="true"><rect x="4" y="6" width="74" height="46" rx="4" fill="#c9cfd4"/><rect x="4" y="44" width="74" height="8" fill="#9aa3aa"/><circle cx="66" cy="16" r="4" fill="#5a646c"/><rect x="78" y="20" width="38" height="12" rx="5" fill="#2B2522"/></svg>
+      </div>
+      <div class="sc-order">
+        <div class="sc-order__top">
+          <button type="button" class="sc-order__back" data-sc-back>${U.icon("chevR", "", 2.4)}${L("الثلاجة", "Fridge")}</button>
+          <a class="sc-order__full" href="${U.url.product(p.id)}" data-full>${L("الصفحة الكاملة", "Full page")}${U.icon("chevL", "", 2.4)}</a>
+        </div>
+        <div class="sc-order__sc" data-scroll tabindex="0" role="region" aria-label="${esc(p.name)}">
+          <div class="sc-order__h"><div><span class="sc-order__code num">${esc(p.code || "")}</span><h3>${esc(p.name)}</h3></div><p class="sc-order__p num">${esc(price(p))}</p></div>
+          <nav class="sc-jump" aria-label="${L("أقسام القطعة", "Sections")}">${[["about", L("عنها", "About")], ["where", p.sold === "carcass" ? L("وش فيها", "Inside") : L("مكانها", "Where")], uses.length ? ["cook", L("طبخها", "Cooking")] : 0, ["cut", L("التقطيع", "Cutting")]].filter(Boolean).map((x, i) => `<button type="button" data-jump="${x[0]}" aria-pressed="${!i}">${x[1]}</button>`).join("")}</nav>
+          <section data-sec="about"><p class="sc-order__i">${esc(p.info || p.short || "")}</p>${p.spec ? U.spec(p.spec) : ""}</section>
+          <section data-sec="where"><h4>${p.sold === "carcass" ? L("وش يجيك فيها", "What you get") : L("مكانها في " + an.n, "Where it sits on the " + an.n.toLowerCase())}</h4><p class="sc-order__z">${esc(U.whereTxt(p))}</p>${U.whereMap(p)}</section>
+          ${uses.length ? `<section data-sec="cook"><h4>${L("أنسب طبخة لها، والطريقة", "Best ways to cook it")}</h4>${uses.map(u => `<details class="sc-how"><summary>${U.icon(u.ic)}<span>${esc(u.n)}</span>${U.icon("chevL", "", 2.2)}</summary><ol>${u.how.map(x => `<li>${esc(x)}</li>`).join("")}</ol></details>`).join("")}</section>` : ""}
+          <section data-sec="cut"><h4>${L("كيف تبيها؟", "How would you like it?")}</h4>${opts}<div class="sc-opt" data-extras>${extrasHTML()}</div></section>
+        </div>
+        <div class="sc-btns"><div class="sc-total"><span>${L("الإجمالي", "Total")}</span><b class="num" data-total></b></div>
+          <button type="button" class="btn btn--ember" data-chop${D.soldOut(p) ? " disabled" : ""}>${D.soldOut(p) ? L("نفدت الكمية", "Sold out") : U.icon("knife") + L("قطّعها", "Cut it")}</button></div>
+      </div>`;
+    const sc = $("[data-scroll]");
+    sc.addEventListener("scroll", () => {
+      const secs = $$("[data-sec]"), end = sc.scrollTop + sc.clientHeight > sc.scrollHeight - 6; let cur = secs[0];
+      secs.forEach(x => { if (x.offsetTop - sc.scrollTop < sc.clientHeight * .4) cur = x; }); if (end) cur = secs[secs.length - 1];
+      $$("[data-jump]").forEach(b => b.setAttribute("aria-pressed", b.dataset.jump === cur.dataset.sec ? "true" : "false"));
+    }, { passive: true });
+    total(); if (st.room === "block") fit();
+  }
+  function line() { const p = st.p, o = st.o; return p.sold === "kg" ? { id: p.id, kg: o.kg, opts: { prep: o.prep, marinade: o.marinade, skewer: o.skewer, vacuum: o.vacuum } } : { id: p.id, qty: 1, opts: { size: o.size, part: o.part, style: o.style, vacuum: o.vacuum } }; }
+  function total() { const t = $("[data-total]"); if (t) { try { t.textContent = curT(S.cart.linePrice(line())); } catch (e) { t.textContent = ""; } } }
+
   /* ---------------- الشخصيات والفقاعة ---------------- */
-  let typeT = 0, who = "butcher", hovT = 0, lastHov = "";
+  let typeT = 0, who = "butcher";
   function speaker(k) {
     if (k === who) return; who = k;
     $$(".sc-ch").forEach(f => f.classList.toggle("is-on", f.dataset.ch === k));
@@ -162,7 +220,7 @@
   function poke() { clearTimeout(idleT); if (!seen || document.hidden || st.busy || SC.idle === false) return; idleT = setTimeout(idle, st.idleN > 6 ? secs(SC.idleLater, 20000) : secs(SC.idleFirst, 9000)); }
   function idle() {
     st.idleN++;
-
+    if (st.room === "block") { say(rnd(LINES.butcherIdle)); poke(); return; }
     /* الاقتراح من اللي ظاهر بس: السلايدر ما يتحرك لحاله أبداً */
     const all = $$(".sc-hang, .sc-tray"), rowR = $("[data-case]").getBoundingClientRect();
     const items = all.filter(x => {
@@ -182,30 +240,84 @@
     poke();
   }
 
-  function fit() { stage.style.height = window.innerWidth < 760 ? $(".sc-room--wall").scrollHeight + "px" : ""; }
-
-  /* ---------------- اختيار قطعة: الجزار يستعد، ثم صفحة القطعة ---------------- */
+  /* ---------------- الانتقال بين الغرفتين ---------------- */
+  /* الجوال: الثلاجة على قد محتواها، وطاولة التقطيع على قد الشاشة عشان الصورة تثبت والملخص ينزل تحتها */
+  function fit() {
+    const block = st.room === "block";
+    $(".sc-room--wall").inert = block; $(".sc-room--block").inert = !block;
+    stage.style.height = window.innerWidth < 760 && !block ? $(".sc-room--wall").scrollHeight + "px" : "";
+  }
+  function defaults(p) {
+    st.p = p;
+    st.o = p.sold === "kg" ? { prep: p.prepDef, kg: p.def || 1, marinade: "none", skewer: false, vacuum: false } : { size: (U.sizeOf(p) || {}).k, part: p.parts ? p.parts[0].k : "", style: "fridge", vacuum: false };
+  }
+  const hiLine = p => fill(rnd(LINES.butcherHi), { name: p.name });
   function pick(id, el) {
     const p = D.byId(id); if (!p || st.busy) return;
-    st.busy = true; clearTimeout(idleT); clearTimeout(hovT);
-    try { sessionStorage.setItem("nudj_from_scene", id); } catch (e) { }
+    defaults(p); st.busy = true; st.idleN = 0; clearTimeout(idleT); clearTimeout(hovT);
     if (el) el.classList.add("is-taken");
     say(rnd(LINES.pickChef));
-    setTimeout(() => speaker("butcher-work"), reduce ? 0 : 350);
-    setTimeout(() => { location.href = U.url.product(p.id); }, reduce ? 250 : 1700);
+    setTimeout(() => {
+      renderBlock();
+      st.room = "block"; stage.dataset.room = "block"; fit();
+      try { if (!(history.state && history.state.sc)) history.pushState({ sc: 1 }, ""); } catch (e) { }
+      speaker("butcher-work"); fridge(false);
+      setTimeout(() => { say(hiLine(p)); st.busy = false; poke(); }, reduce ? 0 : 520);
+      if (el) el.classList.remove("is-taken");
+      scrollStage();
+    }, reduce ? 0 : 650);
   }
-  /* الرجوع من صفحة القطعة: نفس المكان ونفس الماشية، والجزار يرحّب من جديد */
-  function reset() { st.busy = false; st.idleN = 0; $$(".is-taken").forEach(x => x.classList.remove("is-taken")); speaker("butcher"); }
-  window.addEventListener("pageshow", e => { if (!e.persisted) return; reset(); say(rnd(LINES.back)); poke(); });
+  function back() {
+    if (st.room === "wall") return;
+    st.room = "wall"; stage.dataset.room = "wall"; st.idleN = 0; st.busy = false;
+    speaker("butcher"); fit();
+    setTimeout(() => { if (st.room !== "wall") return; say(rnd(LINES.back)); fridge(true); }, reduce ? 0 : 650);
+    scrollStage(); poke();
+  }
+  /* زر الرجوع في الجوال والمتصفح يرجّع للثلاجة، مو يطلع من الموقع */
+  const leave = () => { if (history.state && history.state.sc) history.back(); else back(); };
+  window.addEventListener("popstate", () => back());
+  try { if (history.state && history.state.sc) history.replaceState(null, ""); } catch (e) { }
+  /* المشهد كامل تحت الهيدر: الجزار وكلامه والصورة واللوحة يبانون مع بعض */
+  function scrollStage() {
+    const top = [".hdr", ".app-bar"].map(x => document.querySelector(x)).filter(x => x && x.offsetHeight).reduce((m, x) => Math.max(m, x.offsetHeight), 0) + 10;
+    const r = stage.getBoundingClientRect(), off = r.top - top;
+    if (st.room === "block" ? Math.abs(off) > 6 : off < 0 || r.top > window.innerHeight * .4) window.scrollBy({ top: off, behavior: reduce ? "auto" : "smooth" });
+  }
+
+  function chop() {
+    if (st.busy) return;
+    const p = st.p, l = line();
+    st.busy = true; clearTimeout(idleT);
+    const b = $("[data-board]");
+    say(rnd(LINES.chopping));
+    b.classList.remove("is-chopping", "is-wrapped"); void b.offsetWidth; b.classList.add("is-chopping"); scrollStage();
+    setTimeout(() => {
+      b.classList.add("is-wrapped");
+      const key = S.cart.add(p.id, { kg: l.kg, qty: l.qty, opts: l.opts, src: "scene" });
+      if (!key) { st.busy = false; b.classList.remove("is-chopping", "is-wrapped"); A && A.toast(L("نفدت كمية ", "Sold out: ") + p.name, { icon: "info" }); return; }
+      A && A.bump && A.bump();
+      A && A.toast(L("أُضيف ", "Added ") + p.name + (p.sold === "kg" ? " · " + U.kgTxt(l.kg) : ""), { icon: "cart", action: { label: L("السلة", "Cart"), href: "cart.html" } });
+      say(rnd(LINES.done), `<button type="button" class="sc-mini" data-sc-back>${L("أختار قطعة ثانية", "Pick another cut")}</button><a class="sc-mini sc-mini--line" href="cart.html">${L("روح للسلة", "Go to cart")}</a>`);
+      const btn = $("[data-chop]"); if (btn) { btn.disabled = true; btn.textContent = L("في السلة ✓", "In the cart ✓"); }
+      st.busy = false;
+    }, reduce ? 200 : 2500);
+  }
+
+  function fresh() {
+    const btn = $("[data-chop]"); if (st.busy || !btn || !btn.disabled || D.soldOut(st.p)) return;
+    btn.disabled = false; btn.innerHTML = U.icon("knife") + L("قطّعها", "Cut it"); $("[data-board]").classList.remove("is-chopping", "is-wrapped");
+  }
 
   /* ---------------- الأحداث ---------------- */
+  let hovT = 0, lastHov = "";
   host.addEventListener("pointerover", e => {
-    const b = e.target.closest(".sc-hang, .sc-tray"); if (!b || st.busy || e.pointerType === "touch") return;
+    const b = e.target.closest(".sc-hang, .sc-tray"); if (!b || st.room !== "wall" || st.busy || e.pointerType === "touch") return;
     if (b.dataset.id === lastHov) return; lastHov = b.dataset.id;
     clearTimeout(hovT); hovT = setTimeout(() => { st.idleN = 0; say(fill(rnd(LINES.hover), vars(D.byId(b.dataset.id)))); poke(); }, 280);
   });
   host.addEventListener("focusin", e => {
-    const b = e.target.closest(".sc-hang, .sc-tray"); if (!b || b.dataset.id === lastHov) return;
+    const b = e.target.closest(".sc-hang, .sc-tray"); if (!b || st.room !== "wall" || b.dataset.id === lastHov) return;
     lastHov = b.dataset.id; say(fill(rnd(LINES.hover), vars(D.byId(b.dataset.id))));
   });
   host.addEventListener("click", e => {
@@ -213,12 +325,46 @@
     const a = t.closest("[data-sc-a]");
     if (a) {
       st.a = a.dataset.scA; try { sessionStorage.setItem("nudj_scene_a", st.a); } catch (z) { } $$("[data-sc-a]").forEach(x => x.setAttribute("aria-checked", x === a ? "true" : "false"));
-      restock(renderWall);
+      if (st.room !== "wall") { renderWall(); leave(); } else restock(renderWall);
       say(fill(rnd(LINES.animal), { n: EN ? a.textContent.toLowerCase() : a.textContent })); poke(); return;
     }
     if (t.closest("[data-fridge]")) { const o = !isOpen(); fridge(o); if (o) say(rnd(LINES.open)); st.idleN = 0; poke(); return; }
     const sl = t.closest("[data-slide]"); if (sl) { slide(+sl.dataset.slide); st.idleN = 0; poke(); return; }
     const it = t.closest(".sc-hang, .sc-tray"); if (it) { if (it.classList.contains("sc-tray") && !isOpen()) { e.preventDefault(); fridge(true); return; } if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); pick(it.dataset.id, it); return; }
+    if (t.closest("[data-sc-back]")) { leave(); return; }
+    if (t.closest("[data-full]")) { try { sessionStorage.setItem("nudj_from_scene", st.p.id); } catch (z) { } return; }
+    const j = t.closest("[data-jump]"); if (j) { const sc = $("[data-scroll]"), x = $(`[data-sec="${j.dataset.jump}"]`); sc.scrollTo({ top: x.offsetTop - $(".sc-jump").offsetHeight - 8, behavior: reduce ? "auto" : "smooth" }); return; }
+    /* نقطة ثانية على الرسم: تتبدل القطعة على الطاولة بدون ما نطلع من الملحمة */
+    const pn = t.closest(".sc-order .pin"); if (pn) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const p = D.byId(pn.dataset.pin); if (p && !st.busy && p !== st.p) { defaults(p); renderBlock(); say(hiLine(p)); st.idleN = 0; poke(); } return; }
+    if (t.closest("[data-chop]")) { chop(); return; }
+    const c = t.closest("[data-set]");
+    if (c && st.p) {
+      const k = c.dataset.set, v = c.dataset.v; st.o[k] = v;
+      if (k === "prep" && !(D.PREPS[v] && D.PREPS[v].skew)) st.o.skewer = false;
+      $$(`[data-set="${k}"]`).forEach(x => x.setAttribute("aria-pressed", x === c ? "true" : "false"));
+      if (k === "prep") $("[data-extras]").innerHTML = extrasHTML();
+      total(); fresh();
+      const p = st.p;
+      if (k === "prep") say(fill(rnd(LINES.prep), { prep: D.PREPS[v].n, d: D.PREPS[v].d }));
+      else if (k === "marinade") say(v === "none" ? rnd(LINES.marNone) : fill(rnd(LINES.mar), { n: D.marinade(v).n }));
+      else if (k === "size") { const s = U.sizeOf(p, v); say(fill(rnd(LINES.size), { l: s.l, kg: s.kg })); }
+      else if (k === "style") { const s = D.style(v); say(fill(rnd(LINES.style), { n: s.n, d: s.d })); }
+      else if (k === "part") { const x = p.parts.find(y => y.k === v); say(x.l + ": " + x.d + "."); }
+      st.idleN = 0; poke(); return;
+    }
+    const kb = t.closest("[data-kg]");
+    if (kb && st.p) {
+      const p = st.p, step = p.step || 0.5, min = p.min || 0.5;
+      st.o.kg = Math.max(min, Math.min(50, Math.round((st.o.kg + step * +kb.dataset.kg) * 100) / 100));
+      $("[data-kgout]").textContent = U.kgTxt(st.o.kg);
+      $("[data-ppl]").textContent = L("يكفي ", "Feeds ") + people(st.o.kg);
+      total(); fresh();
+      clearTimeout(hovT); hovT = setTimeout(() => say(fill(rnd(LINES.kg), { kg: U.kgTxt(st.o.kg), n: people(st.o.kg) })), 500);
+      st.idleN = 0; poke();
+    }
+  });
+  host.addEventListener("change", e => {
+const k = e.target.dataset.chk; if (k) { st.o[k] = e.target.checked; total(); fresh(); if (k === "skewer" && st.o.skewer) say(rnd(LINES.skew)); }
   });
   document.addEventListener("visibilitychange", poke);
   window.addEventListener("resize", () => { fit(); flow(); });
@@ -233,6 +379,7 @@
     }), { threshold: [0, .25, .5] }).observe(stage);
   } else { seen = true; say(rnd(came ? LINES.back : LINES.hello)); if (SC.autoOpen !== false) fridge(true); poke(); }
 
+  /* راجع من الصفحة الكاملة */
   try { if (sessionStorage.getItem("nudj_from_scene")) { sessionStorage.removeItem("nudj_from_scene"); came = true; } } catch (e) { }
   renderWall();
 })();

@@ -128,7 +128,7 @@ window.NUDJ_ADVISOR = (function () {
     const g = gramsFor(p);
     return `<div class="adv-cut">${U.productImg(p, "adv-cut__img")}<div><span class="tag__code num">${p.code}</span><b><a href="${U.url.product(p.id)}">${esc(p.name)}</a></b><p>${esc(p.info)}</p>
       <dl><div><dt>${L("تنفع لـ", "Good for")}</dt><dd>${p.uses.map(u => D.USES[u].n).join(L("، ", ", "))}</dd></div><div><dt>${L("التقطيع", "Cutting")}</dt><dd>${p.preps.map(k => D.PREPS[k].n).join(L("، ", ", "))}</dd></div>
-      <div><dt>${L("الكمية", "Quantity")}</dt><dd>${g.g} ${G}${L(" للشخص", " per person")} (${g.use})</dd></div><div><dt>${L("السعر", "Price")}</dt><dd class="num">${U.money(p.price)} ${CUR}/${KG}</dd></div></dl>${U.spec(p.spec)}<a class="adv-cut__go" href="${U.url.product(p.id)}">${L("افتح صفحة القطعة", "Open its page")} ${icon("chevL", "", 2.2)}</a></div></div>
+      <div><dt>${L("الكمية", "Quantity")}</dt><dd>${g.g} ${G}${L(" للشخص", " per person")} (${g.use})</dd></div><div><dt>${L("السعر", "Price")}</dt><dd class="num">${U.money(p.price)} ${CUR}/${KG}</dd></div></dl>${U.spec(p.spec)}${U.whereBox(p)}<a class="adv-cut__go" href="${U.url.product(p.id)}">${L("افتح صفحة القطعة", "Open its page")} ${icon("chevL", "", 2.2)}</a></div></div>
       <p>${L("وش تبغى نسوي بعدها؟", "What would you like to do next?")}</p>`;
   }
   function gramsFor(p) {

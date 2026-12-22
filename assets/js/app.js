@@ -326,7 +326,7 @@
     if (p.sold === "piece") { S.cart.add(p.id, { qty: 1 }); bump(); toast(L("أُضيف ", "Added ") + p.name, { icon: "cart", action: { label: L("السلة", "Cart"), href: "cart.html" } }); return; }
     const body = document.createElement("div");
     body.innerHTML = `<div class="qs-head">${U.productImg(p, "qs-head__img")}<div class="qs-head__b"><span class="tag__code num">${p.code}</span><b>${U.esc(p.name)}</b><span>${U.priceTag(p)}</span></div></div>
-      ${U.buyForm(p)}${document.body.dataset.product === p.id ? "" : `<a class="qs-more" href="${U.url.product(p.id)}">${L("كل التفاصيل عن", "Full details:")} ${U.esc(p.name)} ${U.icon("chevL")}</a>`}`;
+      ${document.body.dataset.product === p.id ? "" : U.whereBox(p)}${U.buyForm(p)}${document.body.dataset.product === p.id ? "" : `<a class="qs-more" href="${U.url.product(p.id)}">${L("كل التفاصيل عن", "Full details:")} ${U.esc(p.name)} ${U.icon("chevL")}</a>`}`;
     const sh = openSheet({ title: L("أضف للسلة", "Add to cart"), body, cls: "sheet--buy" });
     bindBuyForm($(".buy-form", body), { onAdded: () => sh.close(true) });
   });

@@ -517,6 +517,7 @@
       ${grid2(F.select(b + ".animal", "الماشية", animalsOpts()), F.select(b + ".sold", "طريقة البيع", [["kg", "بالكيلو"], ["carcass", "ذبيحة بالحجم"], ["piece", "بالحبة"]]))}
       ${p.sold === "carcass" ? list(b + ".sizes", "الأحجام والأسعار", q => grid2(F.text(q + ".l", "الاسم"), F.num(q + ".kg", "الوزن", { suf: "كجم" }), F.num(q + ".p", "السعر", { suf: "ر.س" }), F.text(q + ".k", "المعرّف", { dir: "ltr" })), { k: "x" + Date.now().toString(36).slice(-3), l: "", kg: 10, p: 1000 })
         : grid2(F.num(b + ".price", p.sold === "kg" ? "السعر للكيلو" : "السعر", { suf: "ر.س" }), p.sold === "piece" ? F.text(b + ".unitName", "الوحدة", { ph: "كيس، علبة، طقم" }) : F.select(b + ".zone", "مكانها على الرسم", [["", "بدون موقع"]].concat(zones.map(z => [z, draft.ZONES[z] || z])))) }
+      ${p.sold === "kg" ? F.text(b + ".place", "وصف مكانها في الذبيحة", { hint: "اختياري. فارغ = اسم المنطقة على الرسم", ph: "مثال: من داخل الذبيحة، خلف الضلوع." }) : ""}
       ${p.sold === "kg" ? F.checks(b + ".preps", "أشكال التقطيع المتاحة (مجانية)", Object.keys(draft.PREPS).map(k => [k, draft.PREPS[k].n])) + F.select(b + ".prepDef", "التقطيع الافتراضي", (p.preps || []).map(k => [k, (draft.PREPS[k] || {}).n || k])) : ""}
       ${p.animal !== "extra" ? F.checks(b + ".uses", "تنفع لـ", Object.keys(draft.USES).map(k => [k, draft.USES[k].n])) : ""}
       ${p.animal !== "extra" ? grid2(F.num(b + ".spec.0", "الطراوة (0 إلى 5)", { step: 1, min: 0, max: 5 }), F.num(b + ".spec.1", "الدهن (0 إلى 5)", { step: 1, min: 0, max: 5 }), F.num(b + ".spec.2", "النكهة (0 إلى 5)", { step: 1, min: 0, max: 5 })) + F.bool(b + ".bone", "بالعظم") : ""}
@@ -580,7 +581,9 @@
   const SLINES = [
     ["hello", "الترحيب أول ما تظهر الجولة"], ["jokes", "نكت وقفشات وقت السكوت"], ["sugg", "اقتراح قطعة وقت السكوت", "{name} {short} {price} {use}"],
     ["hover", "لما يمرّ العميل على قطعة", "{name} {short} {uses}"], ["animal", "لما يغيّر الماشية", "{n}"], ["open", "لما تنفتح الثلاجة"],
-    ["pickChef", "لما يختار قطعة (قبل ما تنفتح صفحتها)"], ["butcherHi", "الجزار يستلم القطعة في صفحتها", "{name}"], ["back", "الرجوع للثلاجة"]
+    ["pickChef", "لما يختار قطعة"], ["butcherHi", "الجزار يستلم القطعة على الطاولة", "{name}"], ["prep", "اختيار التقطيع", "{prep} {d}"], ["kg", "تغيير الوزن", "{kg} {n}"],
+    ["mar", "اختيار تتبيلة", "{n}"], ["marNone", "بدون تتبيل"], ["skew", "التسييخ"], ["size", "حجم الذبيحة", "{l} {kg}"], ["style", "أسلوب تقطيع الذبيحة", "{n} {d}"],
+    ["butcherIdle", "سكوت عند طاولة التقطيع"], ["chopping", "أثناء التقطيع"], ["done", "بعد الإضافة للسلة"], ["back", "الرجوع للثلاجة"]
   ];
   function vScene() {
     const S0 = "SCENE", C0 = "COMPANION";
