@@ -50,7 +50,7 @@ window.NUDJ = (function () {
     /* Supabase: الرابط والمفتاح العام (anon). لو فاضيين: كل شي يتحفظ في المتصفح زي نسخة العرض */
     backend: { url: "", key: "" },
     /* حسابات السوشيال: الفاضي ما يظهر في الفوتر. فيسبوك وتيك توك وX: حط الرابط لما الحساب يجهز */
-    social: { instagram: "https://www.instagram.com/tawah_sa/", snapchat: "https://www.snapchat.com/add/tawah_sa", facebook: "", tiktok: "", x: "" },
+    social: { instagram: "https://www.instagram.com/tawah_sa/", snapchat: "https://www.snapchat.com/add/tawah_sa", facebook: "", tiktok: "https://www.tiktok.com/@tawah_sa", x: "" },
     contact: {
       phone: "[الرقم الموحّد]", whatsapp: "[رقم الواتساب]", email: "[البريد الإلكتروني]",
       city: "[المدينة]", address: "[العنوان]", cr: "[رقم السجل التجاري]", vatNo: "[الرقم الضريبي]",
