@@ -2603,3 +2603,35 @@ html[data-theme=dark] :is(.chips-row--sm,.sc-animals) button[aria-checked=true]{
 .tips{background:var(--slate);border-width:2px}
 @media(max-width:400px){.start__cta{flex-wrap:wrap}.start__cta .btn{flex:1 1 140px}}
 .slice__img{background:#241614}
+
+/* الثلاجة المقفولة: إزاز شفاف واللحم باين وراه، وأي لمسة تفتحها */
+.sc-case[data-open=false] .sc-tray{opacity:1;animation:none}
+.sc-case[data-open=false] .sc-case__btn{display:none}
+.sc-glass{transition-duration:.42s;border-color:#C9C4C2;background:linear-gradient(115deg,rgba(235,246,255,.26) 0 13%,rgba(225,242,255,.05) 13.5% 56%,rgba(235,246,255,.2) 56.5% 63%,rgba(225,242,255,.04) 63.5%),rgba(150,195,220,.1);border-bottom-width:14px}
+.sc-glass b{width:150px;height:6px;bottom:-10px;margin-left:-75px;background:#75645F;box-shadow:none}
+.sc-open{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--accent);color:#fff;font-weight:700;font-size:1.0625rem;line-height:1;padding:17px 38px;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,11px 100%);transition:opacity .15s,background .2s}
+.sc-doors:hover .sc-open{background:#861F22}
+.sc-doors:focus-visible{outline:3px solid #fff;outline-offset:-6px}
+.sc-case[data-open=true] .sc-open{opacity:0;visibility:hidden}
+@media(max-width:759px){.sc-open{font-size:.9375rem;padding:14px 28px}.sc-glass b{width:110px;margin-left:-55px}}
+@media(max-width:759px){.sc-case{height:200px}.sc-case__row{padding-bottom:20px}}
+
+/* الجوال: مساحات أهدى، والمتجر يترك الشاشة للمنتجات (ملاحظات 26 ديسمبر) */
+@media(max-width:899px){
+  .section{padding-block:28px}
+  .home-scene{padding-top:18px}.start{margin-bottom:20px}
+  .creed{margin-top:28px}.creed .wrap{padding-block:30px 32px}.creed h2{font-size:1.75rem}.creed p{font-size:1rem;line-height:1.75;margin-top:10px}
+  .creed__w{width:112px;height:68px;bottom:auto;top:24px;inset-inline-end:14px}
+  .know{gap:18px;padding-block:32px}.know__b>p{margin:6px 0 16px;font-size:1rem}.know__row{padding:14px 0}.know__row strong{font-size:1.125rem}.know__row small{font-size:.9375rem;line-height:1.6}
+  .occs{padding-top:32px}.occs .wrap>p{margin:4px 0 18px;font-size:1rem}.slice{height:142px}
+  .askbar .wrap{min-height:76px}
+  .strip{margin-bottom:24px}
+  .site-footer{margin-top:40px}
+  .animal-hero{gap:18px;padding-block:10px 22px}
+  /* المتجر: الترويسة والطبخات والترتيب يطلعون مع السحب، ويثبت سطر المواشي بس */
+  .page-shop .app-bar{position:relative}
+  .page-shop .filters{display:contents}
+  .page-shop .filters>.chips-row{position:sticky;top:0;z-index:20;background:var(--ink);margin-inline:-16px;max-width:none;padding:var(--safe-t) 16px 0}
+  .page-shop .filters>.chips-row button{height:48px}
+  .page-shop .filters__row{margin:10px 0 16px}
+}

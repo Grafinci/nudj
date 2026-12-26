@@ -29,8 +29,10 @@
     const on = $("[data-f-a][aria-checked=true]");
     if (on && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.scrollIntoView({ inline: "center", block: "nearest" });
   }
+  /* لو العميل نازل في القائمة وغيّر الماشية: يرجع لأول المنتجات الجديدة */
+  const toTop = () => { const y = grid.getBoundingClientRect().top; if (y < 0) window.scrollTo({ top: window.scrollY + y - 72, behavior: "instant" }); };
   document.addEventListener("click", e => {
-    const a = e.target.closest("[data-f-a]"); if (a) { st.a = a.dataset.fA; apply(true); return; }
+    const a = e.target.closest("[data-f-a]"); if (a) { st.a = a.dataset.fA; apply(true); toTop(); return; }
     const u = e.target.closest("[data-f-u]"); if (u) { st.u = u.dataset.fU; apply(true); return; }
     if (e.target.closest("[data-f-reset]")) { st.a = "all"; st.u = "all"; apply(true); }
   });

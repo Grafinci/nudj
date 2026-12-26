@@ -62,7 +62,7 @@
         <div class="sc-wall"><div class="sc-rail" aria-hidden="true"></div><div class="sc-hooks" data-hooks></div></div>
         <div class="sc-case" data-open="false">
           <div class="sc-case__in">${arrow(-1)}<div class="sc-case__row" data-case></div>${arrow(1)}</div>
-          <button type="button" class="sc-doors" data-fridge aria-label="${L("افتح الثلاجة", "Open the fridge")}"><i class="sc-glass"><b></b></i></button>
+          <button type="button" class="sc-doors" data-fridge aria-label="${L("افتح الثلاجة", "Open the fridge")}"><i class="sc-glass"><b></b></i><span class="sc-open">${L("افتح الثلاجة", "Open the fridge")}</span></button>
           <div class="sc-case__base"><span aria-hidden="true">${L("ثلاجة العرض", "Display fridge")} · <bdi dir="ltr">2°C</bdi></span><button type="button" class="sc-case__btn" data-fridge data-fridge-lbl>${L("افتح", "Open")}</button></div>
         </div>
       </section>
@@ -107,7 +107,8 @@
   }
   /* تغيير المعروض: الأبواب تنقفل، تتبدّل البضاعة، وتنفتح */
   function restock(cb) {
-    if (!isOpen() || reduce) { cb(); fridge(true); return; }
+    if (!isOpen()) { cb(); return; }
+    if (reduce) { cb(); fridge(true); return; }
     fridge(false); setTimeout(() => { cb(); fridge(true); }, 520);
   }
   /* حركة ديناميكية: القطعة في النص أكبر، واللي على الأطراف تميل وتصغر */
