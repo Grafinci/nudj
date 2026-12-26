@@ -279,13 +279,13 @@
         seoDesc: "Tell the Tawwah advisor the occasion (BBQ, kabsa, a whole carcass, steak) and it works out the quantity to the gram, plus the cut, marinade and charcoal. Lamb, camel and veal, with free cutting.",
         hero: { title: "More than an online butcher.", em: "Your meat advisor.", sub: "Tell us the occasion and headcount. The advisor works out every cut to the gram.", cta1: "Start with the advisor", cta2: "Enter the butcher shop" },
         start: { title: "Fresh meat, cut for your dish.", sub: "We cut it after you order, and you pick the delivery day and time.", cta1: "Choose your dish", cta2: "Shop the meat" },
-        features: { bubble: "How many guests?", kicker: "What sets us apart", title: "An advisor first, a shop second.", sub: "Everything you need to order right the first time.", items: [
+        features: { bubble: "How many guests?", kicker: "What sets us apart", title: "Know your cut before you order.", sub: "Everything you need to order right the first time.", items: [
           { t: "The advisor", d: "Asks about the occasion and headcount, then gives you a plan to the gram you can order in one tap.", go: "Start now" },
           { t: "The butcher shop", d: "Pick from the fridge, and the butcher suits up and preps it for you.", go: "Step inside" },
-          { t: "Cuts map", d: "Tap any number on the drawing to see the cut, its price and how it can be cut.", go: "Open the map" },
+          { t: "Cuts map", d: "Tap any cut on the drawing to see its price and how we can cut it.", go: "Open the map" },
           { t: "Free cutting", d: "Kabsa pieces, cubes, slices, steaks, mince, kebab. No extra charge.", go: "Shop cuts" }] },
         herd: { kicker: "The Herd", title: "Lamb, camel and veal.", sub: "Pick an animal and see its cuts on the drawing, every dot is a cut you can order, cut the way you want.", link: "Cuts map" },
-        occasions: { kicker: "The Advisor", title: "Your occasion first. The cut second.", sub: "Pick the occasion and the advisor takes it from there: cubes, slices or whole cuts? Marinated? Skewered? Then it hands you a receipt to the gram.", go: "Start" },
+        occasions: { kicker: "The Advisor", title: "Your occasion first. The cut second.", sub: "Pick the occasion. The advisor takes it from there and hands you a receipt to the gram.", go: "Start" },
         how: { kicker: "How it works", title: "From “we have guests” to a ready receipt.", cta: "Try it with a BBQ party",
           steps: [{ t: "Name the occasion and headcount", d: "BBQ for ten? Camel kabsa for twenty? Pick one, or type it in your own words." }, { t: "Answer the butcher's questions", d: "Cubes or slices? Bone-in? Marinade? Skewers? Every option is clear, with its price." }, { t: "Adjust and order", d: "Change any weight with − and +, add a second dish, and order the whole plan in one tap." }] },
         uses: { kicker: "Start from the dish", title: "What are you cooking?", link: "All cuts" },

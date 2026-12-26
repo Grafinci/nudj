@@ -50,11 +50,11 @@ module.exports = function (ctx) {
   ${h.crumbs(isExtra ? [[D.COPY.shop.title, "shop.html"], [D.COPY.nav.extras, "shop.html?a=extra"], [p.name]] : [[D.COPY.herd.title, "cuts.html"], [a.n, a.k + ".html"], [p.name]])}
   <div class="pd">
     <div class="pd__media">
-      <div class="pd__img">${U.productImg(p, "pd__ph", { eager: true })}<span class="pd__code num">${p.code}</span>${a ? `<span class="pd__animal"><img src="${esc(a.art || R + "assets/img/herd/" + a.k + ".png")}" alt="" aria-hidden="true">${esc(a.n)}</span>` : ""}</div>
+      <div class="pd__img">${U.productImg(p, "pd__ph", { eager: true, sizes: "(max-width:899px) 100vw, 620px" })}${a ? `<span class="pd__animal">${U.head(a.k)}${esc(a.n)}</span>` : ""}</div>
       ${imgs.length > 1 ? `<div class="pd__thumbs">${imgs.map((s, i) => `<button type="button" data-thumb="${esc(s)}"${i ? "" : ' aria-current="true"'}><img src="${esc(s)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
     </div>
     <div class="pd__buy">
-      <div class="pd__meta"><span class="tag__code num">${p.code}</span><span>${a ? esc(a.n) : esc(D.COPY.nav.extras)}${p.bone ? L(" · بالعظم", " · bone-in") : ""}${p.zone && D.ZONES[p.zone] ? " · " + D.ZONES[p.zone] : ""}</span></div>
+      <div class="pd__meta"><span>${a ? esc(a.n) : esc(D.COPY.nav.extras)}${p.bone ? L(" · بالعظم", " · bone-in") : ""}${p.zone && D.ZONES[p.zone] ? " · " + D.ZONES[p.zone] : ""}</span></div>
       <h1 class="pd__t">${esc(p.name)}</h1>
       <p class="pd__short">${esc(p.short)}</p>
       <div class="pd__price">${U.priceTag(p)}${p.sold === "kg" ? `<span class="pd__free">${icon("knife")}${esc(T.free)}</span>` : ""}</div>

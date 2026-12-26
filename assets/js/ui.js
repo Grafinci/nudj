@@ -39,7 +39,7 @@
     filter: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
     truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
     snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2"/>',
-    knife: '<path d="M3 13.5 13.5 3l7.5 7.5L10.5 21a1.5 1.5 0 0 1-2.1 0L3 15.6a1.5 1.5 0 0 1 0-2.1z"/><circle cx="16.5" cy="7.5" r="1.2"/><path d="m7 17 3-3"/>',
+    knife: '<path d="M3 5.500 16 3l3 10.500L7 16.500z"/><circle cx="7.300" cy="8.300" r="1"/><path d="m16.800 14 3.200 7.500"/>',
     cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
     card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6 15h4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -88,7 +88,14 @@
   };
   /* الأسهم الأفقية تنقلب في الصفحات الإنجليزية (CSS: [dir=ltr] .ic--dir) */
   const DIRIC = { chevL: 1, chevR: 1 };
-  const icon = (n, cls, sw) => `<svg class="ic${DIRIC[n] ? " ic--dir" : ""}${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
+  const icon = (n, cls, sw) => `<svg class="ic${DIRIC[n] ? " ic--dir" : ""}${cls ? " " + cls : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 1.9}" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">${P[n] || ""}</svg>`;
+  /* أيقونات الهوية: أشكال مصمتة بقصّة الساطور وثقبه */
+  const BI = {
+    plan: '<path fill-rule="evenodd" d="M8 6h36l-5 24 5 24H8Zm7 10h20l-1 5H15Zm0 12h16v5H15Zm0 12h11v5H15Z"/><path d="M47 14h9l-4 32-5 6-3-6Z"/>',
+    room: '<path d="M6 8h48v6H6Zm8 6h4v10h-4Zm26 0h4v8h-4ZM9 24h16l3 12-6 16H12L6 38Zm24-2h20l1 26-20 6-4-14Z"/>',
+    cut: '<path fill-rule="evenodd" d="M6 10 40 4l8 30-32 8Zm9 6a4 4 0 1 0 .1 0ZM42 36l7-2 7 20-7 3Z"/><path d="M4 48h26l-3 7H4Z"/>'
+  };
+  const bicon = (n, cls) => `<svg class="bic${cls ? " " + cls : ""}" viewBox="0 0 60 60" fill="currentColor" aria-hidden="true">${BI[n] || ""}</svg>`;
 
   /* بيانات المنشأة: النص بين [أقواس] يعني لسه ما وصلنا، فما يظهر للعميل */
   const filled = v => !!v && !/^\s*\[/.test(v);
@@ -103,6 +110,10 @@
   const logo = cls => `<span class="logo${cls ? " " + cls : ""}" aria-hidden="true"><i class="logo__a"></i><i class="logo__w"></i></span>`;
   const brand = cls => `<span class="brand${cls ? " " + cls : ""}">${logo()}</span>`;
   /* رمز المواشي: أيقونة التطبيق ووجه المستشار */
+  /* رؤوس المواشي من الشعار نفسه (قناع بلون النص). ماشية بلا رأس في الشعار تأخذ رسمها الخطي */
+  const HEADS = { lamb: "lamb", camel: "camel", veal: "cow", beef: "cow" };
+  const head = (k, cls) => HEADS[k] ? `<i class="head head--${HEADS[k]}${cls ? " " + cls : ""}" aria-hidden="true"></i>` : herdArt(k, cls);
+  const strip = () => `<div class="strip" aria-hidden="true">${head("lamb")}<b></b>${head("camel")}<b></b>${head("veal")}</div>`;
   const mark = cls => `<span class="mark${cls ? " " + cls : ""}" aria-hidden="true"><i></i></span>`;
 
   /* ---------------- الروابط ---------------- */
@@ -114,9 +125,13 @@
   };
 
   /* ---------------- الصور ---------------- */
+  /* صورنا لها نسخة صغيرة ‎-s.webp‎ للبطاقات والجوال (design-assets/brand-refresh/regrade.py). الصور المرفوعة من اللوحة تبقى كما هي */
+  const SM = /assets\/img\/(products\/[\w-]+-1|site\/occ-[a-z]+)\.webp$/;
+  const small = src => SM.test(src || "") ? src.replace(/\.webp$/, "-s.webp") : src;
   function img(src, alt, cls, o) {
     o = o || {};
-    return `<div class="ph${cls ? " " + cls : ""}">${src ? `<img src="${esc(src)}" alt="${esc(alt || "")}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : ""}</div>`;
+    const set = SM.test(src || "") ? ` srcset="${esc(small(src))} ${/occ-/.test(src) ? "720w" : "560w"}, ${esc(src)} ${/occ-/.test(src) ? "1128w" : "1100w"}" sizes="${o.sizes || "(max-width:899px) 46vw, 300px"}"` : "";
+    return `<div class="ph${cls ? " " + cls : ""}">${src ? `<img src="${esc(src)}"${set} alt="${esc(alt || "")}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : ""}</div>`;
   }
   /* صور الجزار والشيف: من لوحة التحكم ← الصور، وإلا الملف الأصلي */
   const site = k => esc(D.IMAGES[k] || (D.R || "") + "assets/img/site/" + k + ".webp");
@@ -144,11 +159,10 @@
   <a class="tag-card__media" href="${href}" tabindex="-1" aria-hidden="true">${productImg(p)}</a>
   <button class="tag-card__wish" type="button" data-wish="${p.id}" aria-label="${L("أضف " + esc(p.name) + " للمفضلة", "Add " + esc(p.name) + " to wishlist")}" aria-pressed="false">${icon("heart")}</button>
   <div class="tag">
-    <span class="tag__hole" aria-hidden="true"></span>
-    <div class="tag__meta"><span class="tag__code num">${p.code}</span><span>${a ? a.n : L("إضافات", "Extras")}${p.bone ? L(" · بالعظم", " · bone-in") : ""}</span></div>
+    <div class="tag__meta"><span>${a ? a.n : L("إضافات", "Extras")}${p.bone ? L(" · بالعظم", " · bone-in") : ""}</span></div>
     <h3 class="tag__name"><a href="${href}">${esc(p.name)}</a></h3>
     <p class="tag__short">${esc(p.short || "")}</p>
-    <div class="tag__foot">${priceTag(p)}${p.sold !== "piece" ? `<a class="tag__add" href="${href}" aria-label="${L("تفاصيل " + esc(p.name), esc(p.name) + " details")}">${icon("chevL", "", 2.4)}</a>` : `<button class="tag__add" type="button" data-quick="${p.id}"${out ? " disabled" : ""} aria-label="${out ? L("نفدت كمية " + esc(p.name), esc(p.name) + " is sold out") : L("أضف " + esc(p.name) + " للسلة", "Add " + esc(p.name) + " to cart")}">${icon("plus", "", 2.4)}</button>`}</div>
+    <div class="tag__foot">${priceTag(p)}${p.sold !== "piece" ? `<a class="tag__add" href="${href}" aria-label="${L("اطلبها: " + esc(p.name), "Order " + esc(p.name))}">${L("اطلبها", "Order")}</a>` : `<button class="tag__add" type="button" data-quick="${p.id}"${out ? " disabled" : ""} aria-label="${out ? L("نفدت كمية " + esc(p.name), esc(p.name) + " is sold out") : L("أضف " + esc(p.name) + " للسلة", "Add " + esc(p.name) + " to cart")}">${L("أضفها", "Add")}</button>`}</div>
   </div>
 </article>`;
   }
@@ -168,7 +182,7 @@
   function herdCard(a) {
     if (a.soon) return `<span class="acirc is-soon" aria-disabled="true"><span class="acirc__ring">${herdArt(a.k)}<i class="acirc__lock">${icon("lock", "", 2)}</i></span><b>${esc(a.n)}</b><small>${L("قريباً", "Coming soon")}</small></span>`;
     const list = D.cutsOf(a.k), kg = list.filter(p => p.sold === "kg"), from = kg.length ? Math.min.apply(null, kg.map(p => p.price)) : 0;
-    return `<a class="acirc is-on" href="${url.animal(a.k)}"><span class="acirc__ring">${herdArt(a.k)}</span><b>${esc(a.n)}</b><small class="num">${list.length} ${L("قطعيات", "cuts")} · ${L("من", "from")} ${from} ${C.currency}</small></a>`;
+    return `<a class="acirc is-on" href="${url.animal(a.k)}"><span class="acirc__ring">${head(a.k)}</span><b>${esc(a.n)}</b><small class="num">${list.length} ${L("قطعيات", "cuts")} · ${L("من", "from")} ${from} ${C.currency}</small></a>`;
   }
   /* الرسم الخطي مع نقاط مرقّمة لكل قطعة */
   function herdMap(a, o) {
@@ -352,7 +366,7 @@
   }
 
   /* ---------------- عناصر عامة ---------------- */
-  const empty = (ic, title, text, cta) => `<div class="empty">${icon(ic || "info", "empty__ic", 1.4)}<h3>${title}</h3>${text ? `<p>${text}</p>` : ""}${cta || ""}</div>`;
+  const empty = (ic, title, text, cta) => `<div class="empty">${mark("empty__ic")}<h3>${title}</h3>${text ? `<p>${text}</p>` : ""}${cta || ""}</div>`;
   function cell(o) {
     const tag = o.href ? "a" : o.button ? "button" : "div";
     const attrs = (o.href ? ` href="${o.href}"` : "") + (o.button ? ` type="button"` : "") + (o.attrs ? " " + o.attrs : "");
@@ -377,7 +391,7 @@
     };
     /* بيانات ما وصلت بعد: يُحذف القوس اللي حولها، وأي نص بين [أقواس] ما يُطبع للعميل */
     const gone = k => V[k] != null && !filled(V[k]) && typeof V[k] === "string" && /^\s*\[/.test(V[k]);
-    return String(str).replace(/\s*\([^()]*\{(\w+)\}[^()]*\)/g, (m, k) => gone(k) ? "" : m)
+    return String(str).replace(/<li>(?:(?!<\/li>).)*?\{(\w+)\}\s*<\/li>/g, (m, k) => gone(k) ? "" : m).replace(/\s*\([^()]*\{(\w+)\}[^()]*\)/g, (m, k) => gone(k) ? "" : m)
       .replace(/\{(\w+)\}/g, (m, k) => gone(k) ? "" : V[k] != null ? V[k] : m)
       .replace(/\s*\[[^\[\]<>{}"]{3,}\]\.?/g, "");
   }
@@ -397,7 +411,7 @@
   const payments = () => (C.payments || []).filter(p => p.on !== false);
 
   root.NUDJ_UI = {
-    L, EN, R, site, altName, esc, money, money2, cur, kgTxt, icon, logo, brand, mark, url, img, slot, productImg, herdArt, sizeOf, perTxt, priceTag, animalName,
+    L, EN, R, site, altName, esc, money, money2, cur, kgTxt, icon, bicon, head, strip, small, logo, brand, mark, url, img, slot, productImg, herdArt, sizeOf, perTxt, priceTag, animalName,
     savings, saveNote, tagCard, grid, productRow, spec, herdCard, herdMap, whereTxt, whereMap, whereBox, barcode, receipt, lineForReceipt, optsText, chips, buyForm, scale,
     empty, cell, group, fmtDate, fmtTime, kicker, tpl, h, payLogos, payments, filled, giftLine, socials, socialRow
   };

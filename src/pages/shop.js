@@ -18,9 +18,9 @@ module.exports = function (ctx) {
   <div class="page-head page-head--row"><div><h1 class="large-title">${esc(T.shop.title)}</h1><p><b class="num" id="shopCount">${D.live().length}</b> ${esc(T.shop.sub)}</p></div>
     <div class="page-head__act"><a class="btn btn--ghost" href="index.html#scene">${icon("eye")}${L("اختر من الثلاجة", "Pick from the fridge")}</a><button type="button" class="btn btn--line" data-advisor="open">${U.mark("btn__mark")}${esc(T.shop.ask)}</button></div></div>
   <div class="filters" id="filters">
-    <div class="chips-row" role="radiogroup" aria-label="${L("الماشية", "Animal")}">${filters.map(([k, n], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-f-a="${k}">${k !== "all" && k !== "carcass" && k !== "extra" ? `<img src="${esc((D.animal(k) || {}).art || R + "assets/img/herd/" + k + ".png")}" alt="" aria-hidden="true">` : ""}${esc(n)}</button>`).join("")}</div>
+    <div class="chips-row" role="radiogroup" aria-label="${L("الماشية", "Animal")}">${filters.map(([k, n], i) => `<button type="button" role="radio" aria-checked="${i === 0}" data-f-a="${k}">${k !== "all" && k !== "carcass" && k !== "extra" ? U.head(k) : ""}${esc(n)}</button>`).join("")}</div>
     <div class="filters__row">
-      <div class="chips-row chips-row--sm" role="radiogroup" aria-label="${L("الطبخة", "Dish")}"><button type="button" role="radio" aria-checked="true" data-f-u="all">${L("كل الطبخات", "All dishes")}</button>${uses.map(u => `<button type="button" role="radio" aria-checked="false" data-f-u="${u}">${icon(D.USES[u].ic)}${D.USES[u].n}</button>`).join("")}</div>
+      <div class="chips-row chips-row--sm" role="radiogroup" aria-label="${L("الطبخة", "Dish")}"><button type="button" role="radio" aria-checked="true" data-f-u="all">${L("كل الطبخات", "All dishes")}</button>${uses.map(u => `<button type="button" role="radio" aria-checked="false" data-f-u="${u}">${D.USES[u].n}</button>`).join("")}</div>
       <label class="sort">${icon("filter")}<select id="sort" aria-label="${L("الترتيب", "Sort")}"><option value="">${L("الترتيب: حسب الماشية", "Sort: by animal")}</option><option value="asc">${L("السعر: من الأقل", "Price: low to high")}</option><option value="desc">${L("السعر: من الأعلى", "Price: high to low")}</option></select></label>
     </div>
   </div>

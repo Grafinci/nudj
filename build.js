@@ -28,7 +28,7 @@ run(sandbox, "assets/js/data.js");
   const EXT = /\.(jpe?g|png|webp)$/i;
   const list = dir => { try { return fs.readdirSync(rel(dir)).filter(f => EXT.test(f)).sort(); } catch (e) { return []; } };
   const M = { site: {}, products: {} };
-  list("assets/img/site").forEach(f => { const k = f.replace(EXT, ""); if (!M.site[k] || /\.webp$/i.test(f)) M.site[k] = "assets/img/site/" + f; });
+  list("assets/img/site").filter(f => !/-s\.webp$/.test(f)).forEach(f => { const k = f.replace(EXT, ""); if (!M.site[k] || /\.webp$/i.test(f)) M.site[k] = "assets/img/site/" + f; });
   list("assets/img/products").forEach(f => {
     const m = f.replace(EXT, "").match(/^(.+)-([123])$/); if (!m) return;
     (M.products[m[1]] = M.products[m[1]] || [])[+m[2] - 1] = "assets/img/products/" + f;
@@ -132,7 +132,7 @@ const secure = (html, o) => {
   const csp = [
     "default-src " + own,
     "script-src " + own + (hashes.length ? " " + hashes.join(" ") : "") + g,
-    "style-src " + own + " 'unsafe-inline' https://fonts.googleapis.com" + g,
+    "style-src " + own + " 'unsafe-inline' " + g,
     "font-src " + own + " data: https://fonts.gstatic.com",
     "img-src " + own + " data: blob:" + (o.admin ? "" : " https://www.gstatic.com https://fonts.gstatic.com https://translate.google.com https://translate.googleapis.com https://www.google.com"),
     "connect-src " + own + db + (o.admin ? " https://api.github.com" : g),

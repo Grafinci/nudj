@@ -45,6 +45,16 @@ In the Claude desktop app, the preview server is named **`wireframe`** (port 477
 
 Globals: `NUDJ` (data, aliased `D`) and `NUDJ_UI` (helpers, aliased `U`). UI strings in code use `L("عربي", "English")`.
 
+## Design system (26 Dec 2026, replaces older colour and font notes below)
+
+- White, brand red `#A3282B`, logo ink `#241614`, neutral `#F5F2EF`. No beige/cream backgrounds: the client said the site looked yellow and off-brand.
+- One font: Almarai, self-hosted in `assets/fonts` (no Google Fonts request).
+- Shape language from the logo's cleaver: slanted cut on primary buttons, card photos and the occasions strip; 4px corners elsewhere; no glass, no card shadows.
+- Icons: animal heads from the logo (`U.head`, `U.strip`), solid brand icons (`U.bicon`), outline icons with square caps (`U.icon`).
+- Photos: `design-assets/brand-refresh/regrade.py` rebuilds them from `originals/` with the background in logo ink, plus `-s.webp` small copies used through `srcset`. Add new product photos to `originals/` and rerun.
+- Admin styles live in `assets/css/admin.css`, loaded by `admin.html` only.
+- Keep the client's product page order: information and recipe first, quantity after.
+
 ## Current state (all done and pushed)
 
 1. **Brand:** the store is now «توّه» / Tawwah: name, colors (`#A3282B`, `#241614`, `#F4ECDF`), fonts (Baloo Bhaijaan 2, Tajawal) and coupon `TAWWAH10`. Repo and URL keep the old name `nudj`. The round logo is two CSS masks in `assets/img/brand/`: `logo-accent.png` (red parts) and `logo-word.png` (everything else), drawn by `ui.js` `logo()`. No English text sits beside it. `mark.png` is the cleaver W. Since 2026-12-13 the site uses the final logos: Arabic on Arabic pages, the English TAWAH logo on /en (`html[lang=en]` swaps to `logo-*-en.png`), and the footer uses ring-less versions (`logo-*-noring*.png`, 137px wide). All six animals are open for sale; the ticker, SEO text and herd titles name only نعيمي · حاشي · بقر. The advisor meat picker lists every open animal.

@@ -84,21 +84,16 @@ module.exports = function (ctx) {
     <div class="hero__pic">${U.slot("home-hero", "hero__img", "", { eager: true })}</div>
   </div>
 </section>`,
-    /* المميزات: المستشار، الملحمة التفاعلية، خريطة القطعيات، التقطيع المجاني */
-    features: n => {
-      const F = T.features, it = F.items || [], R = D.R;
-      const media = [
-        `<span class="feat__mark">${U.mark()}</span><span class="feat__bub"><i class="live"></i>${esc(F.bubble || "")}</span>`,
-        `<img class="feat__ch" src="${U.site("butcher-pose")}" alt="" decoding="async" loading="lazy"><img class="feat__ch" src="${U.site("chef-pose")}" alt="" decoding="async" loading="lazy">`,
-        `<img class="feat__herd" src="${R}assets/img/herd/lamb.png" alt="" decoding="async" loading="lazy"><span class="feat__pin" style="--x:30%;--y:38%">1</span><span class="feat__pin" style="--x:56%;--y:30%">2</span><span class="feat__pin" style="--x:72%;--y:52%">3</span>`,
-        `<span class="feat__cuts">${["kabsa", "cubes", "slices", "steaks", "mince", "kebab"].filter(k => D.PREPS[k]).map((k, j) => `<i style="--j:${j}">${esc(D.PREPS[k].n)}</i>`).join("")}</span><span class="feat__free">${L("0 ر.س", "SAR 0")}</span>`
-      ];
-      const href = ["advisor.html", "#scene", "cuts.html", "shop.html"];
-      return `<section class="section wrap feat" aria-labelledby="featH">
-  <div class="sec-head">${U.kicker(num(n), esc(F.kicker))}<h2 id="featH">${esc(F.title)}</h2><p>${tpl(F.sub)}</p></div>
-  <div class="feat__grid">${it.map((x, i) => `<a class="feat__i feat__i--${i + 1}" href="${href[i]}"${i === 0 ? ' data-advisor="open"' : ""}>
-    <span class="feat__m" aria-hidden="true">${media[i] || ""}</span>
-    <span class="feat__b"><b class="num">${num(i + 1)}</b><strong>${esc(x.t)}</strong><small>${esc(x.d)}</small><span class="feat__go">${esc(x.go)} ${icon("chevL", "", 2.2)}</span></span></a>`).join("")}</div>
+    /* خريطة القطعيات كبيرة، وجنبها المستشار والملحمة والتقطيع (الترتيب في اللوحة: مستشار، ملحمة، خريطة، تقطيع) */
+    features: () => {
+      const F = T.features, it = F.items || [], a = D.animal("lamb"), m = it[2] || {};
+      const pins = ["neck", "shoulder", "rack", "leg", "shank"].map(z => [z, D.cutsOf("lamb").find(p => p.sold === "kg" && p.zone === z)]).filter(x => x[1] && a.pins[x[0]])
+        .map(([z, p]) => `<a class="know__pin" style="left:${a.pins[z][0]}%;top:${a.pins[z][1]}%" href="${U.url.product(p.id)}" aria-label="${esc(p.name)}">${esc(D.ZONES[z].split(" / ")[0])}</a>`).join("");
+      const rows = [[it[0], "plan", "advisor.html", ' data-advisor="open"'], [it[1], "room", "#scene", ""], [it[3], "cut", "shop.html", ""]].filter(r => r[0]);
+      return `<section class="section wrap know" aria-labelledby="featH">
+  <div class="know__map"><div class="know__art" style="aspect-ratio:${a.ratio.toFixed(3)}">${U.herdArt("lamb")}${pins}</div></div>
+  <div class="know__b"><h2 id="featH">${esc(F.title)}</h2><p>${esc(m.d || F.sub)} <a class="link" href="cuts.html">${esc(m.go || "")}</a></p>
+    ${rows.map(([x, ic, href, at]) => `<a class="know__row" href="${href}"${at}>${U.bicon(ic)}<span><strong>${esc(x.t)}</strong><small>${esc(x.d)}</small></span><em>${esc(x.go)}</em></a>`).join("")}</div>
 </section>`;
     },
     marquee: () => `<div class="marquee" aria-hidden="true"><div class="marquee__track">${Array(2).fill(D.shown().map(a => `<span>${esc(a.n)}</span><i>${esc(U.altName(a))}</i>`).join("")).join("")}</div></div>`,
@@ -106,19 +101,22 @@ module.exports = function (ctx) {
   <div class="sec-head">${U.kicker(num(n), esc(T.herd.kicker))}<h2 id="herdH">${esc(T.herd.title)}</h2><p>${tpl(T.herd.sub)}</p><a class="seeall" href="cuts.html">${esc(T.herd.link)} ${icon("chevL")}</a></div>
   <div class="herd-rail">${D.shown().map((a, i) => U.herdCard(a, i)).join("")}</div>
 </section>`,
-    creed: () => D.COPY.creed ? `<section class="section wrap creed" aria-labelledby="crH"><span class="creed__w">${U.mark()}</span><div><p class="kicker"><b>●</b> ${esc(D.COPY.creed.kicker)}</p><h2 id="crH">${esc(D.COPY.creed.title)}</h2><p>${esc(D.COPY.creed.sub)}</p></div><div class="creed__n"><b>${esc(D.COPY.creed.name)}</b><p>${esc(D.COPY.creed.nameSub)}</p></div></section>` : "",
+    creed: () => D.COPY.creed ? `<section class="creed" aria-labelledby="crH"><div class="wrap"><div class="creed__b"><h2 id="crH">${esc(D.COPY.creed.title)}</h2><p>${esc(D.COPY.creed.sub)}</p>
+    <p class="creed__n"><b>${esc(D.COPY.creed.name)}</b> ${esc(D.COPY.creed.nameSub)}</p></div>${U.mark("creed__w")}</div></section>` : "",
     /* جولة الملحمة (الثلاجة والجزار)، نفس جولة صفحة المتجر */
     scene: () => `<div class="section wrap home-scene">
   <div class="start"><div class="start__t"><h1>${esc(T.start.title)}</h1><p>${tpl(T.start.sub)}</p></div>
     <div class="start__cta"><a class="btn btn--ember btn--lg" href="advisor.html">${U.mark("btn__mark")}${esc(T.start.cta1)}</a><a class="btn btn--line btn--lg" href="shop.html">${icon("shop")}${esc(T.start.cta2)}</a></div></div>
   <section class="scene" id="scene" aria-label="${L("جولة في الملحمة", "Inside the butcher shop")}"></section></div>`,
-    occasions: n => `<section class="section wrap" aria-labelledby="occH">
-  <div class="sec-head">${U.kicker(num(n), esc(T.occasions.kicker))}<h2 id="occH">${esc(T.occasions.title)}</h2><p>${tpl(T.occasions.sub)}</p></div>
-  <div class="bento">${D.ADVISOR.occasions.filter(o => o.on !== false).map((o, i) => `<button type="button" class="bento__i bento__i--${i + 1}${o.img ? "" : " bento__i--plain"}" data-advisor="${o.k}">
-    ${o.img ? U.slot(o.img, "bento__img", "") : `<span class="bento__ic">${icon(o.ic, "", 1.4)}</span>`}
-    <span class="bento__b"><b>${esc(o.n)}</b><small>${esc(o.s)}</small><span class="bento__go">${esc(T.occasions.go)} ${icon("chevL", "", 2.2)}</span></span></button>`).join("")}</div>
-  ${D.ADVISOR.occasions.filter(o => o.on !== false && !o.img).map(o => `<button type="button" class="occ-ask" data-advisor="${o.k}"><span class="occ-ask__ic">${icon(o.ic, "", 1.6)}</span><span class="occ-ask__b"><b>${esc(o.n)}</b><small>${esc(o.s)}</small></span><span class="occ-ask__go">${esc(T.occasions.go)} ${icon("chevL", "", 2.2)}</span></button>`).join("")}
-</section>`,
+    /* المناسبات: طاولة واحدة مقطّعة بالساطور */
+    occasions: () => {
+      const O = D.ADVISOR.occasions.filter(o => o.on !== false), pic = O.filter(o => o.img), ask = O.filter(o => !o.img);
+      return `<section class="occs" aria-labelledby="occH">
+  <div class="wrap"><h2 id="occH">${esc(T.occasions.title)}</h2><p>${tpl(T.occasions.sub)}</p></div>
+  <div class="slices"><div class="slices__in">${pic.map(o => `<button type="button" class="slice" data-advisor="${o.k}"><span class="slice__in">${U.slot(o.img, "slice__img", "", { sizes: "(max-width:899px) 55vw, 34vw" })}<span class="slice__b"><b>${esc(o.n)}</b><small>${esc(o.s)}</small></span></span></button>`).join("")}</div></div>
+  ${ask.map(o => `<div class="askbar"><div class="wrap"><span><b>${esc(o.n)}</b><small>${esc(o.s)}</small></span><button type="button" class="btn" data-advisor="${o.k}">${L("اسأل الجزّار", "Ask the butcher")}</button></div></div>`).join("")}
+</section>`;
+    },
     how: n => `<section class="section how" aria-labelledby="howH">
   <div class="wrap how__in">
     <div class="how__steps">
@@ -159,12 +157,13 @@ module.exports = function (ctx) {
   </div>
 </section>`,
     faq: n => `<section class="section wrap" aria-labelledby="faqH">
+  ${U.strip()}
   <div class="sec-head">${U.kicker(num(n), esc(T.faq.kicker))}<h2 id="faqH">${esc(T.faq.title)}</h2><a class="seeall" href="help.html">${esc(T.faq.link)} ${icon("chevL")}</a></div>
   <div class="faq">${D.FAQ.slice(0, T.faq.count || 4).map(f => h.faq(esc(f[0]), tpl(f[1]))).join("")}</div>
 </section>`
   };
   /* ترقيم الأقسام (01، 02…) حسب الظاهر منها فقط */
-  const numbered = ["features", "herd", "occasions", "how", "uses", "services", "carcass", "faq"];
+  const numbered = ["herd", "how", "uses", "services", "carcass", "faq"];
   let counter = 0;
   /* الأقسام الفاتحة تُلف بشريط «ورق» بعرض الصفحة */
   const main = D.HOME.filter(s => s.on !== false && SECTIONS[s.k]).map(s => {

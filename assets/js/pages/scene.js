@@ -36,7 +36,7 @@
   const price = p => p.sold === "carcass" ? L("من ", "from ") + curT(Math.min.apply(null, p.sizes.map(s => s.p))) : curT(p.price) + " / " + L("كجم", "kg");
   const usesTxt = p => (p.uses || []).map(u => (D.USES[u] || {}).n).filter(Boolean).slice(0, 2).join(L(" و", " and "));
   const vars = p => ({ name: p.name, short: (p.short || "").replace(/[.،]$/, ""), price: price(p), uses: usesTxt(p) || L("أي طبخة", "anything"), use: ((D.USES[(p.uses || [])[0]] || {}).n) || L("طبخة", "a cook") });
-  const imgOf = p => p.img || (p.gallery && p.gallery[0]) || "";
+  const imgOf = p => U.small(p.img || (p.gallery && p.gallery[0]) || "");
   const pic = (p, cls) => { const s = imgOf(p); return s ? `<img class="${cls}" src="${esc(s)}" alt="" loading="lazy" decoding="async">` : `<span class="${cls} is-ph"></span>`; };
   const people = kg => { const n = Math.max(1, Math.round(kg / 0.35)); return n === 1 ? L("شخص واحد", "one person") : n === 2 ? L("شخصين", "two people") : EN ? n + " people" : n + (n <= 10 ? " أشخاص" : " شخص"); };
 

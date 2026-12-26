@@ -59,7 +59,7 @@ window.NUDJ_ADVISOR = (function () {
   }
   const yes = (n, p, per) => ({ k: "yes", n, p, per });
   const NODES = {
-    occ: { type: "occ", ask: () => st.sections.length ? L("حلو! وش المناسبة أو الطبق الثاني؟", "Nice! What's the next occasion or dish?") : (needMeat() ? L("هلا! أنا الجزار 🔪 أي لحم تبغى؟", "Hi! I'm the butcher 🔪 Which meat would you like?") : L("حلو! وش المناسبة؟ وأحسب لك الكمية بالجرام.", "Great! What's the occasion? I'll work out the quantity to the gram.")),
+    occ: { type: "occ", ask: () => st.sections.length ? L("حلو! وش المناسبة أو الطبق الثاني؟", "Nice! What's the next occasion or dish?") : (needMeat() ? L("هلا! أنا الجزار. أي لحم تبغى؟", "Hi! I'm the butcher. Which meat would you like?") : L("حلو! وش المناسبة؟ وأحسب لك الكمية بالجرام.", "Great! What's the occasion? I'll work out the quantity to the gram.")),
       opts: () => AD.occasions.filter(o => o.on !== false).map(o => ({ k: o.k, n: o.n, d: o.s, img: o.img, ic: o.ic })) },
     people: { type: "people", ask: a => (EN ? { grill: "How many people at the grill?", feast: "How many guests?", carcass: "How many people should the carcass feed?", steak: "How many for dinner?", weekly: "How many people at home?", ask: "How many people are you cooking for?" }
       : { grill: "كم شخص على الشواية؟", feast: "كم شخص معزوم؟", carcass: "كم شخص بتكفيهم الذبيحة؟", steak: "كم شخص على العشاء؟", weekly: "كم شخص في البيت؟", ask: "لكم شخص تبغى تطبخها؟" })[a.occ] },
@@ -314,7 +314,7 @@ window.NUDJ_ADVISOR = (function () {
       if (who(k) === "chef") handed = true;
       if (v != null) continue;
       if (k === cur && k === firstChef) {
-        out.push(bot(L("القطعة والكمية جاهزة 👌 الحين الشيف يكمل معك التقطيع والإضافات.", "The cut and quantity are set 👌 Now the chef takes over for cutting and extras."), "is-hand", "butcher"));
+        out.push(bot(L("القطعة والكمية جاهزة. الحين الشيف يكمل معك التقطيع والإضافات.", "The cut and quantity are set. Now the chef takes over for cutting and extras."), "is-hand", "butcher"));
       }
       speaker = who(k);
       /* نص السؤال من لوحة التحكم إن وُجد (في الإنجليزية: فقط إن كُتبت له نسخة إنجليزية) */
@@ -342,10 +342,10 @@ window.NUDJ_ADVISOR = (function () {
   function occGrid() {
     /* مختصر: اختر اللحم (كل المواشي المفتوحة) ثم المناسبة، والجزار يكمل بدون ما يسأل عن اللحم مرة ثانية */
     const meat = ["lamb", "camel", "beef", "veal", "goat", "buffalo"].filter(aOn), list = opts("occ"), ask = list.find(o => o.k === "ask");
-    if (needMeat()) return `<div class="occ-pick"><div class="occ-meat occ-meat--big" role="group" aria-label="${L("اللحم", "Meat")}">${meat.map(k => `<button type="button" class="occ-meat__b" data-meat="${k}">${U.herdArt(k, "occ-meat__art")}<b>${esc(aName(k))}</b></button>`).join("")}</div>
+    if (needMeat()) return `<div class="occ-pick"><div class="occ-meat occ-meat--big" role="group" aria-label="${L("اللحم", "Meat")}">${meat.map(k => `<button type="button" class="occ-meat__b" data-meat="${k}">${U.head(k, "occ-meat__art")}<b>${esc(aName(k))}</b></button>`).join("")}</div>
       <button type="button" class="occ-ask" data-meat-skip>${L("ساعدني أختار نوع اللحم", "Help me choose the meat")}</button></div>`;
-    const chosen = st.hints.animal ? `<div class="occ-chosen">${U.herdArt(st.hints.animal, "occ-meat__art")}<b>${esc(aName(st.hints.animal))}</b><button type="button" class="link" data-meat-change>${L("غيّر", "Change")}</button></div>` : "";
-    return `<div class="occ-pick">${chosen}<div class="occ-meat" hidden role="radiogroup" aria-label="${L("اللحم", "Meat")}">${meat.map(k => `<button type="button" class="occ-meat__b${st.hints.animal === k ? " on" : ""}" data-meat="${k}" role="radio" aria-checked="${st.hints.animal === k}">${U.herdArt(k, "occ-meat__art")}<b>${esc(aName(k))}</b></button>`).join("")}</div>
+    const chosen = st.hints.animal ? `<div class="occ-chosen">${U.head(st.hints.animal, "occ-meat__art")}<b>${esc(aName(st.hints.animal))}</b><button type="button" class="link" data-meat-change>${L("غيّر", "Change")}</button></div>` : "";
+    return `<div class="occ-pick">${chosen}<div class="occ-meat" hidden role="radiogroup" aria-label="${L("اللحم", "Meat")}">${meat.map(k => `<button type="button" class="occ-meat__b${st.hints.animal === k ? " on" : ""}" data-meat="${k}" role="radio" aria-checked="${st.hints.animal === k}">${U.head(k, "occ-meat__art")}<b>${esc(aName(k))}</b></button>`).join("")}</div>
       <div class="occ-list">${list.filter(o => o.k !== "ask").map(o => `<button type="button" class="occ-row" data-occ="${o.k}">${o.img ? U.slot(o.img, "occ-row__img") : `<span class="occ-row__ic">${icon(o.ic, "", 1.6)}</span>`}<b>${o.n}</b></button>`).join("")}</div>
       ${st.hints.animal ? (() => { const cuts = D.cutsOf(st.hints.animal); return cuts.length ? `<h4 class="occ-h">${L("أو اختر القطعة مباشرة", "Or pick a cut directly")}</h4><div class="occ-cuts">${cuts.map(p => `<button type="button" class="occ-cut" data-cut="${p.id}">${U.productImg(p, "occ-cut__img")}<span><b>${esc(p.name)}</b><small class="num">${p.sold === "carcass" ? L("من ", "from ") + U.money(p.sizes[0].p) + " " + CUR : U.money(p.price) + " " + CUR + "/" + KG}</small></span></button>`).join("")}</div>` : ""; })() : ""}
       ${ask && !st.hints.animal ? `<button type="button" class="occ-ask" data-occ="ask">${icon(ask.ic || "help", "", 1.8)}${ask.n}</button>` : ""}</div>`;

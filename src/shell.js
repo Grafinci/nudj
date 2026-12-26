@@ -43,9 +43,9 @@ ${m.noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="can
 <link rel="alternate" hreflang="${EN ? "ar" : "en"}" href="${alt(m.file)}">
 <link rel="alternate" hreflang="x-default" href="${EN ? alt(m.file) : url(m.file)}">`}
 <meta name="nudj-content" content="${ctx.contentHash || "0"}" data-tpl="${V("assets/js/templates.js")}">
-<meta name="theme-color" content="#F5F1EA">
+<meta name="theme-color" content="#241614">
 <meta name="color-scheme" content="light dark">
-<script>try{if(localStorage.getItem("nudj_theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.querySelector('meta[name=theme-color]').content="#161A1F"}}catch(e){}</script>
+<script>try{if(localStorage.getItem("nudj_theme")==="dark"){document.documentElement.setAttribute("data-theme","dark")}}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -64,10 +64,9 @@ ${m.noindex ? '<meta name="robots" content="noindex, follow">' : `<link rel="can
 <meta property="og:url" content="${url(m.file)}">
 ${(m.ogImage || D.IMAGES["og-share"]) ? `<meta property="og:image" content="${C.base}${String(m.ogImage || D.IMAGES["og-share"]).replace(/^(\.\.\/)+/, "")}">
 <meta name="twitter:card" content="summary_large_image">` : ""}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&family=Handjet:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${R}assets/css/style.css?v=${V("assets/css/style.css")}">
+<link rel="preload" as="font" type="font/woff" href="${R}assets/fonts/almarai-bold.woff" crossorigin>
+<link rel="preload" as="font" type="font/woff" href="${R}assets/fonts/almarai-regular.woff" crossorigin>
+<link rel="stylesheet" href="${R}assets/css/style.css?v=${V("assets/css/style.css")}">${m.name === "admin" ? `\n<link rel="stylesheet" href="${R}assets/css/admin.css?v=${V("assets/css/admin.css")}">` : ""}
 <style id="theme">:root{--accent:${esc(D.THEME.accent || "#A3282B")}}</style>
 ${m.preload ? `<link rel="preload" as="image" href="${m.preload}">` : ""}
 ${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
@@ -78,7 +77,7 @@ ${(m.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify
   const siteHeader = m => `<header class="site-header tone-dark"><div class="wrap hdr">
   <a class="hdr__logo" href="index.html" aria-label="${L("توّه، الرئيسية", "Tawwah, Home")}">${U.brand()}</a>
   <nav class="nav" aria-label="${L("التنقل الرئيسي", "Main navigation")}">${NAV().map(([k, h, t]) => `<a href="${h}"${m.nav === k ? ' class="is-on" aria-current="page"' : ""}>${esc(t)}</a>`).join("")}
-    <a href="advisor.html" class="nav__adv${m.nav === "advisor" ? " is-on" : ""}"${m.nav === "advisor" ? ' aria-current="page"' : ""}><i class="live"></i>${esc(T().nav.advisor)}</a></nav>
+    <a href="advisor.html" class="nav__adv${m.nav === "advisor" ? " is-on" : ""}"${m.nav === "advisor" ? ' aria-current="page"' : ""}>${esc(T().nav.advisor)}</a></nav>
   <form class="hdr-search" role="search" data-search-form>${icon("search")}<input type="search" name="q" placeholder="${esc(T().nav.search)}" aria-label="${L("ابحث في المتجر", "Search the shop")}" autocomplete="off"></form>
   <div class="hdr-tools">
     ${langBtn(m, "tool tool--lang")}

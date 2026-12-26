@@ -14,6 +14,7 @@ module.exports = function (ctx) {
       title: L("مستشار توّه، احسب لحم مناسبتك بالجرام", "Tawwah Advisor · work out the meat for your occasion, to the gram"),
       desc: L("مستشار تفاعلي يسألك عن مناسبتك وعددكم ويحسب لك القطعيات بالجرام، التقطيع، التتبيلة، الفحم والبهارات، ثم تطلب الخطة كاملة.", "An interactive advisor that asks about your occasion and headcount, then works out the cuts to the gram, plus cutting, marinade, charcoal and spices, and you order the whole plan."),
       main: `<div class="adv-page">
+  <h1 class="sr-only mob-only">${esc(T.title)} ${esc(T.em)}</h1>
   <aside class="adv-side">
     <div class="adv-side__b">
       ${U.kicker("N°", esc(T.kicker))}
@@ -59,6 +60,7 @@ module.exports = function (ctx) {
       title: L("فاتورة الطلب", "Order receipt") + SITE, desc: L("فاتورة طلبك وحالته.", "Your order receipt and status."),
       main: `<div class="wrap">
   ${h.crumbs([[L("حسابي", "My account"), "account.html"], [L("طلباتي", "My orders"), "account.html?s=orders"], [L("الفاتورة", "Receipt")]])}
+  <h1 class="sr-only">${L("فاتورة الطلب", "Order receipt")}</h1>
   <div id="orderRoot">${loading}</div>${noscript}
 </div>`
     },
