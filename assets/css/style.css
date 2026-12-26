@@ -2635,3 +2635,62 @@ html[data-theme=dark] :is(.chips-row--sm,.sc-animals) button[aria-checked=true]{
   .page-shop .filters>.chips-row button{height:48px}
   .page-shop .filters__row{margin:10px 0 16px}
 }
+
+/* =========================================================
+   اختيار الكمية والتقطيع: خطوات واضحة وخط كبير، والإضافات المدفوعة مطوية (26 ديسمبر)
+   ========================================================= */
+.toast{pointer-events:none}.toast.show .toast__act{pointer-events:auto} /* الرسالة المخفية كانت تاخذ اللمسة من زر السلة */
+.toast:not(.show){visibility:hidden}
+.btn--dark{background:#241614;color:#fff}.btn--dark:hover{background:var(--accent)}
+html[data-theme=dark] .btn--dark{background:#fff;color:#241614}
+.pd__add p{margin-top:10px;font-size:1rem;color:var(--text)}.pd__add p span{font-weight:700;color:var(--bone)}
+.pd__opts{border-top:4px solid var(--accent);padding-top:22px;scroll-margin-top:calc(var(--hdr-h) + 14px)}
+.pd__opts>h2{font-size:clamp(1.5rem,2.4vw,1.875rem);margin-bottom:18px}
+.buy-form{gap:28px;counter-reset:s}
+.buy-form>.kgp>.opt__label::before,.buy-form>fieldset.opt>.opt__label::before{counter-increment:s;content:counter(s);flex:none;display:inline-grid;place-items:center;width:32px;height:32px;background:var(--accent);color:#fff;font-size:1rem;font-weight:700;line-height:1;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,4px 100%)}
+.buy-form .opt__label{align-items:center;font-size:1.25rem;margin-bottom:12px;gap:10px}
+.buy-form .opt__label small{font-size:.9375rem;font-weight:400;color:var(--text);text-transform:none}
+.buy-form .chips,.buy-form .opt--cards .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.buy-form .chip span{height:100%;min-height:64px;justify-content:center;padding:12px 14px;border:2px solid var(--line-2);gap:3px}
+.buy-form .chip b{font-size:1.0625rem;font-weight:700}.buy-form .chip small{font-size:.9375rem;color:var(--text);line-height:1.45}.buy-form .chip em{font-size:.9375rem;font-weight:700;color:var(--ember)}
+.buy-form .chip input:checked+span{background:var(--accent);border-color:var(--accent);box-shadow:none}
+.buy-form .chip input:checked+span :is(b,small,em){color:#fff}
+.buy-form .kgp{padding:0;border:0;background:none;gap:14px}
+.buy-form .kgp .opt__label{margin:0}
+.buy-form .kgp__row{grid-template-columns:64px 1fr 64px;border:2px solid var(--bone);border-radius:4px;gap:0}
+.buy-form .kgp__btn{width:64px;height:64px;border-radius:0;background:#241614;color:#fff}.buy-form .kgp__btn:hover{background:var(--accent)}.buy-form .kgp__btn .ic{width:24px;height:24px}
+.buy-form .kgp__read{font-size:2rem;font-weight:700}
+.buy-form .kgp__presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.buy-form .kgp__presets button{height:48px;padding:0;font-size:1rem;font-weight:700;color:var(--bone);border:2px solid var(--line-2)}
+.buy-form .kgp__presets button.on{color:#fff;border-color:var(--accent)}
+.mini-adv{padding:16px;margin:0}.mini-adv__h{margin-bottom:10px}.mini-adv__h b{font-size:1.125rem}
+.mini-adv__row{font-size:1.0625rem;color:var(--bone)}.mini-adv .stepper output{font-size:1.375rem;font-weight:700}
+.mini-adv .stepper{background:var(--ink)}
+.mini-adv__out{font-size:1.0625rem;line-height:1.7}.mini-adv__out b{font-size:1.1875rem}.mini-adv__out small{display:block;font-size:.9375rem;color:var(--text)}
+.mini-adv__btns .btn{font-size:1rem;min-height:48px;padding-inline:20px}
+.extras{border-block:2px solid var(--bone)}
+.extras summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;color:var(--bone)}
+.extras summary::-webkit-details-marker{display:none}
+.extras summary b{display:block;font-size:1.125rem}.extras summary small{font-size:.9375rem;color:var(--text)}
+.extras summary .ic{width:26px;height:26px;color:var(--ember);transition:transform .2s}.extras[open] summary .ic{transform:rotate(45deg)}
+.extras__b{display:grid;gap:24px;padding:6px 0 22px}
+.extras .opt__label{font-size:1.125rem}.extras .toggle{border-width:2px}.extras .toggle b{font-size:1.0625rem;font-weight:700}.extras .toggle small,.extras .toggle em{font-size:.9375rem}
+.extras .toggle input:checked~.toggle__b b{color:var(--bone)}
+.buy-sum{font-size:1rem;color:var(--text)}.buy-submit{font-size:1.125rem}.buy-submit b{font-size:1.125rem;font-weight:700}
+.btn.is-added{background:var(--ok)}
+.action-bar__p b{font-weight:700}
+@media(max-width:899px){
+  .pd__opts{scroll-margin-top:calc(var(--bar-h) + 10px);margin-top:28px}
+  .kgp__presets button{padding:0}
+  .buy-form .kgp__presets{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* المستشار سطر عادي في صفحات فيها زر شراء: ما يطلع فوق الزر ولا يشبهه */
+  body.has-actionbar .tab-adv__b{width:28px;height:24px;margin:0;background:none}
+  body.has-actionbar .tab-adv__b .mark{width:28px;height:24px;color:var(--faint)}
+  body.has-actionbar .tabbar a.tab-adv{color:var(--faint)}
+  body.has-tabbar.has-actionbar .action-bar{padding:12px 16px 14px;gap:14px}
+  .action-bar .btn{min-height:56px;font-size:1.125rem}
+  .action-bar__p{flex:0 1 auto;max-width:44%}.action-bar__p b{font-size:1.25rem}.action-bar__p small{font-size:.875rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.buy-form .chip:last-child:nth-child(odd){grid-column:1/-1}
+.pd__opts>.mini-adv{margin-bottom:26px}.mini-adv .serves{font-size:1rem}.mini-adv .serves em,.mini-adv .serves span{color:var(--text);font-size:.9375rem}
+@media(min-width:900px){.pd__add{background:var(--ink);border-top:2px solid var(--bone);padding:14px 0 12px;box-shadow:none;z-index:6}}

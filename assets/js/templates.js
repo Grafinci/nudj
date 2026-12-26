@@ -445,10 +445,10 @@ module.exports = function (ctx) {
 
     /* مستشار صغير داخل الصفحة: كم أحتاج؟ */
     const helper = p.sold === "kg" ? `<div class="mini-adv" id="miniAdv">
-  <div class="mini-adv__h">${U.mark("mini-adv__mark")}<b>${esc(T.howMuch)}</b><small>${L("المستشار يحسبها لك", "The advisor works it out")}</small></div>
+  <div class="mini-adv__h"><b>${L("مو متأكد كم تحتاج؟", "Not sure how much?")}</b></div>
   <div class="mini-adv__row"><span>${L("عدد الأشخاص", "Number of people")}</span><div class="stepper stepper--sm"><button type="button" data-mp="-1" aria-label="${L("أقل", "Fewer")}">${icon("minus", "", 2.4)}</button><output class="num" id="mpV">4</output><button type="button" data-mp="1" aria-label="${L("أكثر", "More")}">${icon("plus", "", 2.4)}</button></div></div>
   <p class="mini-adv__out" id="mpOut"></p>
-  <div class="mini-adv__btns"><button type="button" class="btn btn--line btn--sm" id="mpSet">${L("اضبط الميزان", "Set the scale")}</button><button type="button" class="btn btn--ghost btn--sm" data-advisor="open" data-sheet data-ask="${p.id}">${L("اسأل المستشار عنها", "Ask the advisor about it")} ${icon("chevL")}</button></div>
+  <div class="mini-adv__btns"><button type="button" class="btn btn--dark" id="mpSet">${L("اضبط الميزان", "Set the scale")}</button><button type="button" class="btn btn--ghost btn--sm" data-advisor="open" data-sheet data-ask="${p.id}">${L("اسأل المستشار عنها", "Ask the advisor about it")} ${icon("chevL")}</button></div>
 </div>` : p.sold === "carcass" ? `<div class="mini-adv"><div class="mini-adv__h">${U.mark("mini-adv__mark")}<b>${L("كم شخص تكفي؟", "How many does it feed?")}</b></div>
   <ul class="serves">${p.sizes.map(s => `<li><b>${esc(s.l)}</b><span class="num">≈ ${s.kg} ${KG}</span><em>${L("كبسة لـ " + Math.floor(s.kg / 0.45) + " شخص تقريباً", "Kabsa for about " + Math.floor(s.kg / 0.45) + " people")}</em></li>`).join("")}</ul>
   <button type="button" class="btn btn--line btn--sm" data-advisor="carcass" data-sheet>${L("احسبها لي على عددنا", "Work it out for our group")} ${icon("chevL")}</button></div>` : "";
@@ -469,7 +469,7 @@ module.exports = function (ctx) {
       ogImage: p.img, ogType: "product",
       title: `${p.name} · ${p.sold === "carcass" ? L("من ", "from ") + U.money(price) + " " + CUR : U.money(price) + " " + CUR + " " + unit}${L(" · توّه", " · Tawwah")}`,
       desc: `${p.name}: ${p.short}. ${p.info}`.slice(0, 300),
-      actionbar: `<div class="action-bar__p"><small>${p.sold === "kg" ? `<span id="abKg">1</span> ${KG}` : L("الإجمالي", "Total")}</small><b id="abTotal" class="num"></b></div><button class="btn btn--ember" type="button" id="abAdd">${icon("cart")}${L("أضف للسلة", "Add to cart")}</button>`,
+      actionbar: `<a class="action-bar__p" href="#choose" aria-label="${L("غيّر الكمية والتقطيع", "Change amount and cut")}"><b id="abTotal" class="num"></b><small id="abSum">${L("الإجمالي", "Total")}</small></a><button class="btn btn--ember" type="button" id="abAdd">${icon("cart")}${L("أضف للسلة", "Add to cart")}</button>`,
       jsonld: [{ "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.code, description: p.info, image: imgs.map(i => C.base + String(i).replace(/^(\.\.\/)+/, "")), brand: { "@type": "Brand", name: L("توّه", "Tawwah") }, offers: offer }],
       main: `<div class="wrap">
   ${h.crumbs(isExtra ? [[D.COPY.shop.title, "shop.html"], [D.COPY.nav.extras, "shop.html?a=extra"], [p.name]] : [[D.COPY.herd.title, "cuts.html"], [a.n, a.k + ".html"], [p.name]])}
@@ -484,8 +484,8 @@ module.exports = function (ctx) {
       <p class="pd__short">${esc(p.short)}</p>
       <div class="pd__price">${U.priceTag(p)}${p.sold === "kg" ? `<span class="pd__free">${icon("knife")}${esc(T.free)}</span>` : ""}</div>
       ${isExtra ? "" : about}
-      ${isExtra ? U.buyForm(p) : `<button type="button" class="btn btn--ember btn--lg btn--block pd__add" data-quick="${p.id}">${icon("cart")}${L("أضف للسلة", "Add to cart")}</button>
-      <div class="pd__opts"><h2>${L("اختر الكمية والتقطيع", "Choose amount and cut")}</h2>${helper}${U.buyForm(p)}</div>`}
+      ${isExtra ? U.buyForm(p) : `<div class="pd__add"><button type="button" class="btn btn--ember btn--lg btn--block" id="pdAdd">${icon("cart")}${L("أضف للسلة", "Add to cart")}</button><p><span id="pdSum"></span> <a class="link" href="#choose">${L("غيّر الكمية والتقطيع", "Change amount and cut")}</a></p></div>
+      <div class="pd__opts" id="choose"><h2>${L("اختر الكمية والتقطيع", "Choose amount and cut")}</h2>${p.sold === "kg" ? U.buyForm(p).replace(/(<fieldset class="opt")/, helper.replace(/\$/g, "$$$$") + "$1") : helper + U.buyForm(p)}</div>`}
     </div>
   </div>
 

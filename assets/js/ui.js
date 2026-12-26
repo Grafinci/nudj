@@ -342,24 +342,25 @@
 
   function buyForm(p, o) {
     o = o || {}; const n = "f" + (++uid);
-    const parts = [];
+    const parts = [], extras = [];
     if (p.sold === "kg") {
       parts.push(kgPick(p));
       parts.push(chips(n + "-prep", L("التقطيع", "Cutting"), p.preps.map(k => ({ k, n: D.PREPS[k].n, d: D.PREPS[k].d })), p.prepDef, { hint: L("مجاني", "Free") }));
-      parts.push(chips(n + "-marinade", L("التتبيل", "Marinade"), D.MARINADES.map(m => ({ k: m.k, n: m.n, d: m.d, p: m.p, per: "/" + KG })), "none", { cls: "opt--paid", hint: L("خدمة إضافية", "Extra service") }));
-      parts.push(`<div class="opt opt--paid"><span class="opt__label">${L("خدمات", "Services")}<small>${L("خدمة إضافية", "Extra service")}</small></span>
+      extras.push(chips(n + "-marinade", L("التتبيل", "Marinade"), D.MARINADES.map(m => ({ k: m.k, n: m.n, d: m.d, p: m.p, per: "/" + KG })), "none", { cls: "opt--paid", hint: L("خدمة إضافية", "Extra service") }));
+      extras.push(`<div class="opt opt--paid"><span class="opt__label">${L("خدمات", "Services")}<small>${L("خدمة إضافية", "Extra service")}</small></span>
         <div data-skew-row>${toggle("skewer", D.SERVICES.skewer.n, D.SERVICES.skewer.d, D.SERVICES.skewer.p + "/" + KG)}</div>
         ${toggle("vacuum", D.SERVICES.vacuum.n, D.SERVICES.vacuum.d, D.SERVICES.vacuum.p + "/" + KG)}</div>`);
     } else if (p.sold === "carcass") {
       parts.push(chips(n + "-size", L("الحجم", "Size"), p.sizes.map(s => ({ k: s.k, n: s.l, d: "≈ " + s.kg + " " + KG + " · " + money(s.p) + " " + C.currency })), p.sizeDef, { cls: "opt--cards" }));
       if (p.parts) parts.push(chips(n + "-part", L("الجزء", "Part"), p.parts.map(x => ({ k: x.k, n: x.l, d: x.d })), null));
       parts.push(chips(n + "-style", L("أسلوب التقطيع", "Cutting style"), D.STYLES.map(s => ({ k: s.k, n: s.n, d: s.d })), "fridge", { hint: L("مجاني", "Free") }));
-      parts.push(`<div class="opt opt--paid"><span class="opt__label">${L("خدمات", "Services")}<small>${L("خدمة إضافية", "Extra service")}</small></span>${toggle("vacuum", D.SERVICES.vacuum.n, L("كل وجبة في كيس مفرّغ", "Each meal in a vacuum bag"), D.SERVICES.vacuum.carcass + L(" للذبيحة", " per carcass"))}</div>`);
+      extras.push(`<div class="opt opt--paid"><span class="opt__label">${L("خدمات", "Services")}<small>${L("خدمة إضافية", "Extra service")}</small></span>${toggle("vacuum", D.SERVICES.vacuum.n, L("كل وجبة في كيس مفرّغ", "Each meal in a vacuum bag"), D.SERVICES.vacuum.carcass + L(" للذبيحة", " per carcass"))}</div>`);
     }
-    if (p.sold !== "piece") parts.push(`<label class="opt opt--note"><span class="opt__label">${L("ملاحظة للجزّار", "Note for the butcher")}<small>${L("اختياري", "Optional")}</small></span><textarea name="note" rows="2" maxlength="160" placeholder="${p.sold === "carcass" ? L("مثال: الأفخاذ كاملة والباقي ثلاجة", "e.g. legs whole, the rest cut for the freezer") : L("مثال: شيل الدهن الزائد", "e.g. trim the excess fat")}"></textarea></label>`);
+    if (p.sold !== "piece") extras.push(`<label class="opt opt--note"><span class="opt__label">${L("ملاحظة للجزّار", "Note for the butcher")}<small>${L("اختياري", "Optional")}</small></span><textarea name="note" rows="2" maxlength="160" placeholder="${p.sold === "carcass" ? L("مثال: الأفخاذ كاملة والباقي ثلاجة", "e.g. legs whole, the rest cut for the freezer") : L("مثال: شيل الدهن الزائد", "e.g. trim the excess fat")}"></textarea></label>`);
     const stepper = p.sold === "kg" ? "" : `<div class="stepper" data-stepper><button type="button" data-step="-1" aria-label="${L("إنقاص", "Decrease")}">${icon("minus", "", 2.2)}</button><output name="qty" class="num">1</output><button type="button" data-step="1" aria-label="${L("زيادة", "Increase")}">${icon("plus", "", 2.2)}</button></div>`;
     return `<form class="buy-form" data-product="${p.id}" novalidate>
   ${parts.join("")}
+  ${extras.length ? `<details class="extras"><summary><span><b>${p.sold === "kg" ? L("تبغى تتبيل أو تغليف؟", "Marinade or vacuum packing?") : L("تبغى تغليف أو ملاحظة؟", "Packing or a note?")}</b><small>${L("اختياري", "Optional")}</small></span>${icon("plus", "", 2.4)}</summary><div class="extras__b">${extras.join("")}</div></details>` : ""}
   <div class="buy-sum" data-sum></div>
   ${D.soldOut && D.soldOut(p) ? `<p class="buy-out">${icon("info")}${L("نفدت الكمية حالياً، تتوفر قريباً.", "Sold out for now, back soon.")}</p>` : ""}<div class="buy-row">${stepper}<button class="btn btn--ember btn--lg buy-submit" type="submit"${D.soldOut && D.soldOut(p) ? " disabled" : ""}>${icon("cart")}<span>${D.soldOut && D.soldOut(p) ? L("نفدت الكمية", "Sold out") : L("أضف للسلة", "Add to cart")}</span><b class="num" data-total></b></button></div>
 </form>`;
